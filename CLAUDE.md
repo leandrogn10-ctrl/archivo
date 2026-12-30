@@ -126,6 +126,15 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   Browser pane has no voice (each phrase «ends» in 0 ms), so check the voice itself in real Chrome with `volume = 0`. Rejected on
   30-dic after measuring on his writing: automatic warnings. Doubled words were mostly correct English or on purpose, and a number «without a source» often had it one sentence away.
   Pinned in `test-taller.js` (`OD:MOTOR`).
+- **Lo que te piden** (`/* LO QUE TE PIDEN`, `PZ.modo` `pide`, key `p`) — what was asked, next to what he wrote. He pastes application
+  questions into his Doc with their limit («250 words or fewer») and answers below, and Google Docs counts the question too: here each
+  question shows its answer alone against its limit. The rest he pastes: `consignas/<id>.txt`, verbatim, one line per thing asked, and
+  HE ticks it; nothing here says whether he complied. Measured 30-dic on his real Docs: of 17 answers within 5 words of their limit,
+  14 land exactly on it, and the one count he had typed off the limit (53) matches, so `qpCuenta` counts as Google does; keep it so.
+  Two tries under one question are not added up (the last one counts); a paragraph he taps does not count (per browser). Page limits are
+  shown and never judged. The whole paper is never «over» when only its heading, notes and sources put it there. Known limits: an
+  assignment has to wait for the piece, which reaches the shelf the night after the Doc is made; Canvas prompts are not fetched.
+  Pinned in `test-taller.js` (`QP:MOTOR`).
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the

@@ -1163,6 +1163,39 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
 @media(max-width:1060px){.od-hoja{grid-template-columns:minmax(0,1fr);gap:26px}.od-marcas{position:static;max-height:none}}
 @media(max-width:640px){.od-voz{margin-left:0;flex:1 1 170px}.od-voz select{flex:1}#od-va{white-space:nowrap}.pz-modo{flex-wrap:wrap}.od-barra{gap:8px}.od-paso button{width:40px;height:40px}}
 @media(hover:none){.od-barra kbd{display:none}.od-m input{font-size:16px}}
+/* ── LO QUE TE PIDEN ── cada pregunta con su cuenta; a la derecha, la consigna tal cual la pegó */
+.qp-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 18px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:var(--t2);color:var(--ink-2)}
+.qp-f:disabled{cursor:default}
+.qp-f .q{grid-column:1/-1;font-family:var(--serif);font-size:15.5px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qp-f:not(:disabled):hover .q{color:var(--brass-2)}
+.qp-f .n{font-variant-numeric:tabular-nums}
+.qp-f .n b{font-weight:500;color:var(--ink)}
+.qp-f em{font-style:normal;color:var(--ink-3);text-align:right}
+.qp-f>i{grid-column:1/-1;grid-row:3;height:3px;border-radius:2px;background:var(--hair);overflow:hidden}
+.qp-f>i>i{display:block;height:100%;background:var(--brass)}
+.qp-f.pasa em,.qp-f.pasa .n b{color:var(--sello-ink)}
+.qp-f.pasa>i>i{background:var(--sello)}
+.pz-cuerpo .qp-sin,.pz-cuerpo .qp-pista{font-family:var(--ui);font-size:var(--t2);line-height:1.5;color:var(--ink-3);margin:10px 0 0}
+.pz-cuerpo .qp-sin b{font-weight:500;color:var(--ink-2)}
+#qp-texto{margin-top:20px}
+.pz-cuerpo #qp-texto p{font-size:17px;color:var(--ink-2)}
+.pz-cuerpo #qp-texto [data-qp-l]{cursor:pointer;border-radius:3px}
+.pz-cuerpo #qp-texto [data-qp-l]:hover{color:var(--ink)}
+.pz-cuerpo #qp-texto [data-qp-l].no{color:var(--ink-3);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink-3) 60%,transparent)}
+.qp-p{scroll-margin-top:16px;padding-top:26px}
+.qp-p h4{font-family:var(--ui);font-size:14px;font-weight:500;line-height:1.5;color:var(--brass-2);margin:0 0 12px}
+.pz-cuerpo #qp-texto .qp-antes{padding-left:14px;border-left:2px solid var(--hair);margin:0 0 18px}
+.pz-cuerpo #qp-texto .qp-antes p{color:var(--ink-3);font-size:15.5px}
+.qp-topes{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 4px}
+.qp-cosas{list-style:none;margin:8px 0 10px;padding:0}
+.qp-cosas button{display:grid;grid-template-columns:16px minmax(0,1fr);gap:11px;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px;line-height:1.5;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.qp-cosas i{width:14px;height:14px;margin-top:3.5px;border:1px solid var(--ink-3);border-radius:3px}
+.qp-cosas button:hover i{border-color:var(--brass)}
+.qp-cosas [aria-pressed="true"]{color:var(--ink-3)}
+.qp-cosas [aria-pressed="true"] i{background:var(--brass);border-color:var(--brass)}
+#qp-consigna .cm-pon{margin-top:10px}
+@media(max-width:1060px){.od-hoja.qp:not(.pre) #qp-consigna,.od-hoja.qp #qp-consigna:has(.qp-cosas){order:-1}}
+@media(hover:none){.qp-cosas button{padding:12px 0}#qp-pon textarea{font-size:16px}}
 /* ── LO QUE TE DIJERON ── el pasaje en serif, porque es suyo; el comentario en la letra de la interfaz, porque es de otro */
 .cm-grupo{margin:0 4px 26px}
 .cm-grupo h3{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-size:18px;font-weight:500;padding:16px 0 8px;border-bottom:1px solid var(--lamp-hair);margin:0}
@@ -3026,9 +3059,10 @@ async function pullCorpus() {
     const lineas = await lnPull(repo, branch, tree.tree || [], corpus?.lineas, 'cuaderno');
     const dichos = await lnPull(repo, branch, tree.tree || [], corpus?.dichos, 'comentarios');
     const carpetas = await lnPull(repo, branch, tree.tree || [], corpus?.carpetas, 'carpetas');
+    const consignas = await lnPull(repo, branch, tree.tree || [], corpus?.consignas, 'consignas');
     const comentarios = await cmPull(repo, (tree.tree || []).find(f => f.path === 'comentarios.json'), corpus?.comentarios || null);
     // `route` rides along so settings can print which door actually served, not which was tried.
-    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas, dichos, comentarios, carpetas };
+    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas, dichos, comentarios, carpetas, consignas };
     kinReset();   // los memos de la unión no sobreviven a un barrido
     warmSearchIndex();
     saveCorpusCache();
@@ -6931,7 +6965,7 @@ function renderPieza(root) {
     <div class="pz-cab"><div class="pz-docs">${pzDocsHtml(p)}</div>
       ${p.course ? `<button type="button" class="btn" data-curso="${escapeHtml(p.course)}">Clase: ${escapeHtml(courseLabel(p.course))}</button>` : ''}</div>
     ${vs.length > 1 ? `<div class="pz-calle" role="group" aria-label="borradores">${pzCalle(vs, 86, true)}</div>` : ''}
-    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}${vs.length ? modo('oido', 'Escuchar') : ''}</div>
+    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}${vs.length ? modo('oido', 'Escuchar') : ''}${modo('pide', 'Lo que te piden')}</div>
     <div id="pz-cuerpo" class="pz-cuerpo${p.kind === 'poema' ? ' verso' : ''}" aria-live="polite"><p class="pz-nota">trayendo el texto…</p></div>
     <div class="junction">
       ${lnDePieza(p)}
@@ -6956,12 +6990,12 @@ function pzElegir(i, derecha) {
 function pzTeclas(vs) {
   const oye = PZ.modo === 'oido';
   document.getElementById('pkeys').innerHTML = [...(oye ? ['<kbd>espacio</kbd> escuchar', '<kbd>x</kbd> suena raro', '<kbd>←</kbd> <kbd>→</kbd> otra frase'] : vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []),
-    '<kbd>m</kbd> lo que te dijeron', ...(vs.length ? [`<kbd>e</kbd> ${oye ? 'volver al texto' : 'escuchar'}`] : []), '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
+    '<kbd>m</kbd> lo que te dijeron', ...(vs.length ? [`<kbd>e</kbd> ${oye ? 'volver al texto' : 'escuchar'}`] : []), `<kbd>p</kbd> ${PZ.modo === 'pide' ? 'volver al texto' : 'lo que te piden'}`, '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
 }
 function pzModo(m) { PZ.modo = m; pzRefresca(); }
 function pzRefresca() {   // sin repintar la vista entera: la lectura no salta arriba en cada flecha
   const p = pzPorDoc(view.pieza), vs = pzVersiones(p, pzIdx().docs);
-  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice' && PZ.modo !== 'oido'); });
+  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice' && PZ.modo !== 'oido' && PZ.modo !== 'pide'); });
   document.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === PZ.modo));
   pzTeclas(vs); pzPintar(p, vs);
 }
@@ -6973,11 +7007,12 @@ function pzCabeza(p, v) {
 async function pzPintar(p, vs) {
   const mio = ++PZ.turno, caja = document.getElementById('pz-cuerpo'); if (!caja) return;
   const vivo = () => mio === PZ.turno && caja.isConnected;
-  caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice' && PZ.modo !== 'oido');
+  caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice' && PZ.modo !== 'oido' && PZ.modo !== 'pide');
   if (PZ.modo !== 'oido' && OD.suena) odPara();
   if (PZ.modo === 'dice') { cmDePieza(caja, p); return; }
-  if (!vs.length) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
+  if (!vs.length && PZ.modo !== 'pide') { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
   try {
+    if (PZ.modo === 'pide') { await qpDePieza(caja, p, vs, vivo); return; }
     if (PZ.modo === 'oido') { await odDePieza(caja, p, vs, vivo); return; }
     if (PZ.modo === 'cortes') {
       const T = await Promise.all(vs.map(v => pzTexto(v.p))); if (!vivo()) return;
@@ -7052,6 +7087,7 @@ function pzTecla(e) {
   }
   if (k === 'c' && vs.length > 1) { pzModo(PZ.modo === 'cortes' ? 'lado' : 'cortes'); return true; }
   if (k === 'm') { pzModo(PZ.modo === 'dice' ? 'lado' : 'dice'); return true; }
+  if (k === 'p') { pzModo(PZ.modo === 'pide' ? 'lado' : 'pide'); return true; }
   if (k === 'd' && p) { pzDoc(p); return true; }
   const paso = { k: FOLIO_PASO, ArrowDown: FOLIO_PASO, j: -FOLIO_PASO, ArrowUp: -FOLIO_PASO, PageDown: alto, PageUp: -alto, ' ': e.shiftKey ? -alto : alto }[k];
   if (paso != null) { folioScroll(paso); return true; }
@@ -7143,7 +7179,8 @@ function lnDeHoy(lineas, usos, dia) {
 
 const LN_CAJON = { cuaderno: { pend: 'archivo.lineas.pend', en: 'lineas', archivo: lnArchivo, leer: lnLeer, uno: 'una línea', falla: 'el cuaderno no llegó completo: ' },
   comentarios: { pend: 'archivo.dichos.pend', en: 'dichos', archivo: l => cmArchivo(l), leer: (...a) => cmLeer(...a), uno: 'un comentario', falla: 'tus comentarios anotados no llegaron completos: ' },
-  carpetas: { pend: 'archivo.carpetas.pend', en: 'carpetas', archivo: l => cpArchivo(l), leer: (...a) => cpLeer(...a), uno: 'una carpeta', falla: 'tus carpetas no llegaron completas: ' } };
+  carpetas: { pend: 'archivo.carpetas.pend', en: 'carpetas', archivo: l => cpArchivo(l), leer: (...a) => cpLeer(...a), uno: 'una carpeta', falla: 'tus carpetas no llegaron completas: ' },
+  consignas: { pend: 'archivo.consignas.pend', en: 'consignas', archivo: l => qpArchivo(l), leer: (...a) => qpLeer(...a), uno: 'una consigna', falla: 'tus consignas no llegaron completas: ' } };
 const LN_BORR = 'archivo.lineas.borrador', LN_IDB = 'archivo.taller.textos';
 const LN = { sel: -1, edita: null, quitada: null, ya: new Map(), indice: null, cargando: null, aviso: '', subiendo: false, ver: 'todas' };
 const lnTodas = () => corpus?.lineas || [];
@@ -7204,7 +7241,7 @@ async function lnSube() {
     }
     saveCorpusCache();
   } catch (e) { console.warn('cuaderno', e); LN.aviso = String(e.message || e).slice(0, 80); }
-  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista(); cmRefresca(); cpSube();
+  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista(); cmRefresca(); cpSube(); qpSube();
 }
 window.addEventListener('online', () => lnSube());
 
@@ -7898,6 +7935,14 @@ document.addEventListener('wheel', () => { OD.mano = Date.now(); }, { passive: t
 document.addEventListener('touchmove', () => { OD.mano = Date.now(); }, { passive: true });
 
 /* ── la página ── */
+/* el texto de ahora, pegado: vale para oírlo y para contarlo, y no se guarda en ninguna parte */
+const odPega = pegado => pegado ? '<button type="button" class="od-link" data-od="guardada">volver a la versión guardada</button>' : `<button type="button" class="od-link" data-od="pega">${OD.pega ? 'dejarlo' : '¿la cambiaste hoy? pega el texto de ahora'}</button>`;
+const odPegaCaja = '<form class="cm-pon" id="od-pon"><textarea rows="4" placeholder="Cópiala de Google Docs y pégala aquí. No se guarda." aria-label="El texto de ahora" spellcheck="false"></textarea><div><button type="submit" class="btn pri">Usar este texto</button></div></form>';
+function odPegaCablea(caja, p) {
+  const f = caja.querySelector('#od-pon'), t = f?.querySelector('textarea'); if (f) {
+    t.focus(); t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); t.blur(); } });
+    f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } OD.pegado = { de: p.id, raw: t.value, at: Date.now() }; OD.pega = false; pzRefresca(); }); }
+}
 async function odDePieza(caja, p, vs, vivo) {
   const v = cpVersion({ v: '' }, '', vs), pegado = OD.pegado?.de === p.id ? OD.pegado : null; if (!v && !pegado) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
   const verso = p.kind === 'poema', R = (verso ? r => r : odJunta)(pegado ? pzRenglones(pegado.raw) : await pzTexto(v.p)); if (!vivo()) return;
@@ -7910,14 +7955,12 @@ async function odDePieza(caja, p, vs, vivo) {
       <button type="button" class="btn od-x" data-od="marca">Suena raro <kbd>x</kbd></button><span id="od-va"></span>
       <span class="od-voz"><select id="od-vel" aria-label="Velocidad">${OD_VEL.map(x => `<option value="${x}"${x === odVel() ? ' selected' : ''}>${String(x).replace('.', ',')}×</option>`).join('')}</select><select id="od-voz" aria-label="Voz"></select></span></div>
     <div class="od-hoja${verso ? ' verso' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(pzPalabras(pegado.raw).length)} palabras</em></header>` : pzCabeza(p, v)}
-      <div class="od-que">${verso ? chip(false, 'Verso a verso') + chip(true, 'De corrido') : ''}${pegado ? '<button type="button" class="od-link" data-od="guardada">volver a la versión guardada</button>' : `<button type="button" class="od-link" data-od="pega">${OD.pega ? 'dejarlo' : '¿la cambiaste hoy? pega el texto de ahora'}</button>`}</div>
-      ${OD.pega ? '<form class="cm-pon" id="od-pon"><textarea rows="4" placeholder="Cópiala de Google Docs y pégala aquí. No se guarda: es sólo para oírla." aria-label="El texto de ahora" spellcheck="false"></textarea><div><button type="submit" class="btn pri">Usar este texto</button></div></form>' : ''}
+      <div class="od-que">${verso ? chip(false, 'Verso a verso') + chip(true, 'De corrido') : ''}${odPega(pegado)}</div>
+      ${OD.pega ? odPegaCaja : ''}
       <div id="od-texto">${odTexto()}</div></div><div id="od-marcas" class="od-marcas"></div></div></div>`;
   const vel = caja.querySelector('#od-vel'); vel.addEventListener('change', () => { odPon({ vel: +vel.value }); vel.blur(); if (OD.suena) odDi(OD.i); else odSenala(); });
   const voz = caja.querySelector('#od-voz'); voz.addEventListener('change', () => { odPon({ [voz.dataset.es ? 'es' : 'en']: voz.value }); voz.blur(); if (OD.suena) odDi(OD.i); });
-  const f = caja.querySelector('#od-pon'), t = f?.querySelector('textarea'); if (f) {
-    t.focus(); t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); t.blur(); } });
-    f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } OD.pegado = { de: p.id, raw: t.value, at: Date.now() }; OD.pega = false; pzRefresca(); }); }
+  odPegaCablea(caja, p);
   odVozMenu(); odPinta();
 }
 function odTexto() {
@@ -7985,6 +8028,221 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => { if (e.target.closest?.('[data-od-m] input') && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopPropagation(); e.target.blur(); } }, true);
 /* FIN ESCUCHAR */
+
+/* ══════════════════════════════════════════════════════════════════════
+   LO QUE TE PIDEN — cada pregunta con su límite y su cuenta, y la consigna al lado de lo que lleva escrito.
+   Él pega las preguntas en su Doc con el límite puesto («250 words or fewer») y contesta debajo; Google Docs cuenta la pregunta
+   también. Aquí se cuenta sólo la respuesta. Lo demás (un trabajo de clase) se pega: `consignas/<id>.txt`, por la misma cola que
+   las líneas, tal cual, con lo que ya marcó. Nadie la interpreta ni dice si la cumplió: la marca él.
+   ══════════════════════════════════════════════════════════════════════ */
+/* QP:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con los cinco motores de antes delante) */
+const QP_U = '(words?|palabras|characters?|caracteres|pages?|p[áa]ginas?|p[áa]gs?\\.)', QP_N = '(\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:[.,]\\d+)?)';
+const QP_RX = new RegExp(`${QP_N}\\s*(?:(?:[-–—]|to|a|y|and)\\s*${QP_N})?[\\s-]*${QP_U}(?![\\p{L}\\p{N}])`, 'giu');
+const qpNum = s => /^\d{1,3}(?:[.,]\d{3})+$/.test(s) ? +s.replace(/[.,]/g, '') : +s.replace(',', '.');
+/* Los límites que dice un texto. `max` o `min` pueden faltar; `mas` = «unas 300», que no se pasa por diez. Sin una señal de que es un límite
+   («máximo», «or less», unos paréntesis) no lo es: «escribí 300 palabras» es una frase suya. `suelto` acepta el número pelado: en una consigna sí lo es. */
+function qpTopes(t, suelto) {
+  const out = [];
+  for (const m of t.matchAll(QP_RX)) {
+    const a = qpNum(m[1]), b = m[2] ? qpNum(m[2]) : null, u = /^[wp]a?[lo]/i.test(m[3]) ? 'palabra' : /^c/i.test(m[3]) ? 'caracter' : 'pagina', fin = m.index + m[0].length;
+    const antes = t.slice(Math.max(0, m.index - 34), m.index), luego = t.slice(fin, fin + 26);
+    if (/^[\s)\]]*(each|cada un|per |por )/i.test(luego) || !(a > 0)) continue;
+    const min = /(at least|minimum( of)?|no less than|m[íi]nimo( de)?|al menos|por lo menos|≥|>)\s*:?\s*$/i.test(antes) || /^\s*(\(?min(imum)?\b|or more|o m[áa]s|m[íi]nimo|como m[íi]nimo)/i.test(luego);
+    const max = /(max(imum)?( of)?|up to|under|limit(ed)?( of| to| is)?|limit your \w+ to|no more than|not (to )?exceed(ing)?|fewer than|less than|within|m[áa]x(imo)?\.?( de)?|hasta|no m[áa]s de|menos de|l[íi]mite( de)?|≤|<)\s*:?\s*$/i.test(antes)
+      || /^\s*(max(imum)?\b|or (less|fewer|under)|limit\b|o menos|m[áa]ximo|como m[áa]ximo|de l[íi]mite)/i.test(luego);
+    const mas = /(~|≈|about|around|approximately|approx\.?|roughly|circa|recommended|suggested|un[ao]s|alrededor de|cerca de|aproximadamente|aprox\.?)\s*:?\s*$/i.test(antes) || /^\s*(approx|aprox)/i.test(luego);
+    const par = /[([]\s*[^()[\]]{0,30}$/.test(antes) && /^[^()[\]]{0,40}[)\]]/.test(luego), rango = b != null && b > a;
+    if (!(min || max || mas || par || rango && u !== 'pagina' || suelto)) continue;
+    out.push({ u, ...(rango ? { min: a, max: b } : min && !max ? { min: a } : { max: a }), ...(mas && !max ? { mas: 1 } : {}), a: m.index, b: fin });
+  }
+  /* «250 words, max 400»: el segundo número no repite la unidad */
+  const ult = out[out.length - 1], cola = ult && /^[\s,;:.(]*(?:max(?:imum)?|m[áa]x(?:imo)?|up to|hasta)\.?\s*:?\s*(\d{2,5})\b/i.exec(t.slice(ult.b));
+  if (cola && +cola[1] > (ult.max || ult.min)) { ult.max = +cola[1]; delete ult.mas; delete ult.min; ult.b += cola[0].length; }
+  /* «(250)» a secas al final de una pregunta: así las copia él */
+  if (!out.length && !suelto) { const m = /[(]\s*(\d{2,4})\s*[)]\s*$/.exec(t); if (m && +m[1] >= 25 && +m[1] % 5 === 0 && !(+m[1] > 1400 && +m[1] < 2100)) out.push({ u: 'palabra', max: +m[1], a: m.index, b: t.length }); }
+  return out;
+}
+const qpElige = T => T.find(x => x.u === 'palabra') || T[0] || null;
+/* Como cuenta Google Docs: lo que va entre espacios, y las rayas sueltas no son palabras */
+const qpCuenta = t => (t.replace(/\[\^\w+\]/g, '').replace(/[—–]/g, ' ').match(/\S+/g) || []).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+const qpLargo = (ts, u) => u === 'caracter' ? ts.join('\n').length : ts.reduce((n, t) => n + qpCuenta(t), 0);
+const QP_PIDE = /^(?:\W*\d{1,2}\s*[.):-]+\s*|\W*[\p{Lu}\s]{4,30}:\s*)?(please|briefly|tell us|describe|discuss|explain|reflect|summari[sz]e|engage|compare|analy[sz]e|identify|consider|share|imagine|list|choose|respond|in \d+ words|resume|analiza|compara|cu[ée]ntanos|describe|explica|responde|elige)\b/iu;
+const QP_DUDA = /^(?:\W*\d{1,2}\s*[.):-]+\s*)?¿?(why|what|how|which|who|when|where|in what|if you|do you|have you|por qu[ée]|qu[ée]|c[óo]mo|cu[áa]l|qui[ée]n)\b[^]*\?\W*$/iu;
+/* Una pregunta de formulario le habla a él («you»); una que se hace él en su ensayo dice «I» o «my» */
+const qpPregunta = t => { const n = qpCuenta(t); return n >= 6 && n <= 120 && !/\b(I|my|me|mi|mis|yo)\b/.test(t) && (QP_PIDE.test(t) || QP_DUDA.test(t) && /\b(you|your|yourself|tú|tu|tus|te|usted|su)\b|^\W*\d/i.test(t)); };
+/* Las partes de un Doc donde él pegó las preguntas: cada una con su límite y lo que contestó. Una pregunta sin límite también corta, para que
+   su respuesta no se le cuente a la de arriba. → [{ q: [renglones], tope, r: [renglones], deja: Set }], con índices de R. */
+function qpPartes(R) {
+  const P = []; let p = null;
+  R.forEach((x, i) => {
+    const n = qpCuenta(x.t), T = n <= 130 ? qpTopes(x.t) : [], tope = qpElige(T);
+    if (tope) {
+      const resto = x.t.slice(T[T.length - 1].b).replace(/^[^)\]]{0,60}[)\]]/, ''), sola = n <= 9, sube = sola && p && !p.tope && p.r.length <= 0 ? p : null;
+      if (sube) { sube.q.push(i); sube.tope = tope; return; }                       // la pregunta en un renglón y su límite en el siguiente
+      p = { q: [i], tope, r: [] }; P.push(p);
+      const c = qpCuenta(resto); if (c > 25) p.en = x.t.length - resto.length;       // contestó en el mismo renglón
+      return;
+    }
+    if (qpPregunta(x.t)) {
+      if (p && !p.r.length && QP_PIDE.test(x.t)) { p.q.push(i); return; }            // «haz esto, y esto»: siguen siendo las instrucciones
+      p = { q: [i], tope: null, r: [] }; P.push(p); return;
+    }
+    if (p) p.r.push(i);
+  });
+  /* rótulos y rayas entre una respuesta y la pregunta que sigue: no son respuesta */
+  P.forEach((q, k) => { if (k < P.length - 1) while (q.r.length > 1) { const t = R[q.r[q.r.length - 1]].t; if (qpCuenta(t) > 4 || /[.!?…”"]\s*$/.test(t)) break; q.r.pop(); } });
+  P.forEach(q => { q.hay = q.tope && q.tope.u !== 'pagina' ? qpIntentos(R, q.r) : [q.r]; });
+  return P.some(q => q.tope) ? P : [];
+}
+/* Varios intentos de la misma respuesta, uno debajo del otro: empieza otro cuando un párrafo repite casi todo uno de los de arriba. Cuenta el
+   último. Los rótulos de encima («Versión 2») tampoco cuentan. → [[renglones], …] */
+function qpIntentos(R, r) {
+  const out = [], W = i => new Set(pzPalabras(R[i].t)), rot = i => qpCuenta(R[i].t) <= 4 && !/[.!?…”"]\s*$/.test(R[i].t); let act = [];
+  for (const i of r) {
+    const w = W(i);
+    if (w.size >= 8 && act.some(j => { const v = W(j); if (v.size < 8) return false; let k = 0; w.forEach(x => { if (v.has(x)) k++; }); return k / Math.min(w.size, v.size) >= .6 && k / Math.max(w.size, v.size) >= .4; })) {
+      const sig = []; while (act.length && rot(act[act.length - 1])) sig.unshift(act.pop());
+      out.push(act); act = sig;
+    }
+    act.push(i);
+  }
+  if (act.length) out.push(act);
+  return out.map(a => { let k = 0; while (k < a.length - 1 && k < 2 && rot(a[k]) && a.slice(k + 1).some(i => qpCuenta(R[i].t) >= 20)) k++; return a.slice(k); });
+}
+/* Cómo va: 'pasa' | 'falta' | 'bien' y por cuánto. «Unas 300» no se pasa hasta un diez por ciento arriba. Las páginas no se juzgan: dependen del formato. */
+function qpVa(n, x) {
+  if (!x || x.u === 'pagina') return { v: '', d: 0 };
+  if (x.max && n > x.max * (x.mas ? 1.1 : 1)) return { v: 'pasa', d: n - x.max };
+  if (x.min && n < x.min) return { v: 'falta', d: x.min - n };
+  return { v: 'bien', d: x.max ? x.max - n : 0 };
+}
+/* Lo que casi ningún límite cuenta: la bibliografía, las notas y el encabezado (nombre, clase, fecha) */
+function qpCuerpo(R) {
+  const fin = R.findIndex((r, i) => i > 2 && /^(works cited|references?|bibliograph(y|ies)|endnotes|notes|sources|bibliograf[íi]a|referencias|obras citadas|fuentes|notas)\s*:?$/i.test(r.t));
+  const T = (fin < 0 ? R : R.slice(0, fin)).filter(r => !/^\[\^\w+\]:/.test(r.t)); let k = 0;
+  while (k < T.length && k < 8 && qpCuenta(T[k].t) < 14 && !/[.!?]$/.test(T[k].t)) k++;
+  return k < T.length ? T.slice(k) : T;
+}
+/* LA CONSIGNA: lo que le pidieron, tal cual lo pegó. Un renglón por cosa; un párrafo largo, por frases. */
+const qpCosas = t => t.replace(/\r/g, '').split('\n').flatMap(l => { l = l.replace(/^\s*(?:[-*•▪●○·]|\d{1,2}[.)])\s+/, '').replace(/\s+/g, ' ').trim(); return !l ? [] : qpCuenta(l) > 24 ? odCorta(l).map(([a, b]) => l.slice(a, b).trim()) : [l]; });
+const qpArchivo = l => `---\ntype: consigna\nat: ${l.at}\nde: ${l.de}${l.hechas?.length ? `\nhechas: ${l.hechas.join(',')}` : ''}${l.cual ? `\ncual: ${l.cual}` : ''}\n---\n${l.t}\n`;
+function qpLeer(path, raw, sha) {
+  const l = lnLeer(path, raw, sha), m = /^---\n([\s\S]*?)\n---/.exec(raw.replace(/\r/g, '')); if (!l || !m || !l.de) return null;
+  const { como, ...x } = l, h = (/^hechas: ([\d,]+)$/m.exec(m[1])?.[1] || '').split(',').filter(Boolean).map(Number), c = +(/^cual: (\d+)$/m.exec(m[1])?.[1] || 0);
+  return { ...x, ...(h.length ? { hechas: h } : {}), ...(c ? { cual: c } : {}) };
+}
+/* Si corrige la consigna, lo que ya había marcado sigue marcado: se busca por lo que dice, no por su número */
+const qpPasa = (antes, hechas, ahora) => { const H = new Set((hechas || []).map(i => lnClave(qpCosas(antes)[i] || '')).filter(Boolean)); return qpCosas(ahora).map((c, i) => H.has(lnClave(c)) ? i : -1).filter(i => i >= 0); };
+/* /QP:MOTOR */
+
+const QP_BORR = 'archivo.consignas.borrador', QP_FUERA = 'archivo.pide.fuera';
+const QP = { R: [], P: [], de: null, edita: false, quitada: null };
+const qpDe = p => (corpus?.consignas || []).filter(c => p.docs.includes(c.de)).sort((a, b) => b.at.localeCompare(a.at))[0] || null;
+const qpBorr = () => { try { return JSON.parse(localStorage.getItem(QP_BORR) || 'null') || {}; } catch { return {}; } };
+/* los párrafos que él dijo que no cuentan: por lo que dicen, para que sigan fuera cuando el Doc crezca. Sólo en este navegador. */
+const qpClave = (p, t) => { let h = 7; for (const c of lnClave(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return p.id.slice(0, 12) + ':' + h.toString(36); };
+const qpFuera = () => { try { return new Set(JSON.parse(localStorage.getItem(QP_FUERA) || '[]')); } catch { return new Set(); } };
+function qpGuarda(l, quita) {
+  corpus.consignas = [...(quita ? [] : [l]), ...(corpus.consignas || []).filter(x => x.id !== l.id)];
+  lnPon(quita ? { op: 'del', id: l.id } : { op: 'put', id: l.id, l: { ...l } }, 'consignas');
+}
+const QP_UNA = { palabra: ['palabra', 'palabras'], caracter: ['carácter', 'caracteres'], pagina: ['página', 'páginas'] };
+const qpDice = x => { const n = v => String(v).replace('.', ','), N = v => v >= 1000 ? fmtNum(v) : n(v); return `${x.mas ? 'unas ' : x.min && !x.max ? 'mínimo ' : ''}${x.min && x.max ? N(x.min) + ' a ' + N(x.max) : N(x.max || x.min)} ${QP_UNA[x.u][(x.max || x.min) === 1 ? 0 : 1]}`; };
+/* «194 de 200 palabras · te quedan 6» */
+function qpCuentas(ts, x) {
+  const n = qpLargo(ts, x?.u), va = qpVa(n, x), [uno, varios] = QP_UNA[x && x.u !== 'pagina' ? x.u : 'palabra'];
+  const dec = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+  const nota = !n ? 'sin contestar' : !x ? '' : x.u === 'pagina' ? n < 25 ? `piden ${qpDice(x)}` : `piden ${qpDice(x)}; son unas ${dec(n / 500)} a un espacio o ${dec(n / 250)} a doble`
+    : va.v === 'pasa' ? `te sobran ${fmtNum(va.d)}` : va.v === 'falta' ? `te faltan ${fmtNum(va.d)}` : !va.d ? 'justo' : x.mas ? 'vas bien' : x.max ? `te quedan ${fmtNum(va.d)}` : 'ya llegas';
+  const de = x && x.u !== 'pagina' ? ` de ${qpDice(x)}` : ` ${n === 1 ? uno : varios}`;
+  return { n, v: n ? va.v : '', nota, html: `<b>${fmtNum(n)}</b>${escapeHtml(de)}`, por: x?.max && x.u !== 'pagina' ? Math.min(100, n / x.max * 100) : 0 };
+}
+const qpPreg = q => { const t = q.q.map(i => QP.R[i].t).join(' '); return q.en ? t.slice(0, q.en) : t; };
+const qpTextos = (p, L, f) => L.filter(i => !f.has(qpClave(p, QP.R[i].t))).map(i => QP.R[i].t);
+/* lo que cuenta de una respuesta: el último intento, sin lo que él apartó */
+const qpRes = (p, q, f) => [...(q.en ? [QP.R[q.q[q.q.length - 1]].t.slice(q.en)] : []), ...qpTextos(p, q.hay[q.hay.length - 1] || [], f)];
+function qpResumen(p) {
+  const e = document.getElementById('qp-resumen'); if (!e) return;
+  const f = qpFuera(), fila = (c, t, i) => `<button type="button" class="qp-f ${c.v}"${i == null ? ' disabled' : ` data-qp-va="${i}"`}>${t ? `<span class="q">${escapeHtml(t)}</span>` : ''}<span class="n">${c.html}</span><i><i style="width:${c.por}%"></i></i><em>${escapeHtml(c.nota)}</em></button>`;
+  if (QP.P.length) e.innerHTML = QP.P.map((q, i) => q.tope ? fila(qpCuentas(qpRes(p, q, f), q.tope), qpPreg(q), i) : '').join('');
+  else if (QP.R.length) {
+    const c = qpDe(p), T = c ? qpTopes(c.t, true) : [], x = T[c?.cual || 0] || qpElige(T), todo = QP.R.map((_, i) => i), corto = new Set(qpCuerpo(QP.R));
+    const a = qpCuentas(qpTextos(p, todo, f), x), b = qpCuentas(qpTextos(p, todo.filter(i => corto.has(QP.R[i])), f), x);
+    if (a.v === 'pasa' && b.v !== 'pasa') a.v = '';
+    e.innerHTML = fila(a, '', null) + (b.n && b.n < a.n ? `<p class="qp-sin">Sin encabezado, notas ni bibliografía: <b>${fmtNum(b.n)}</b>${x && x.u !== 'pagina' ? ', ' + escapeHtml(b.nota) : ''}</p>` : '');
+  }
+  document.querySelectorAll('#qp-texto [data-qp-l]').forEach(n => { const no = f.has(n.dataset.k); n.classList.toggle('no', no); n.setAttribute('aria-pressed', no); });
+}
+function qpTexto(p) {
+  const una = i => { const r = QP.R[i]; return `<p class="${r.corte ? 'corte' : ''}" data-qp-l="${i}" data-k="${qpClave(p, r.t)}" role="button" tabindex="0">${escapeHtml(r.t)}</p>`; };
+  if (!QP.P.length) return QP.R.map((_, i) => una(i)).join('');
+  const ini = QP.P[0].q[0], antes = Array.from({ length: ini }, (_, i) => i);
+  return (antes.length ? `<div class="qp-antes">${antes.map(i => `<p>${escapeHtml(QP.R[i].t)}</p>`).join('')}</div>` : '')
+    + QP.P.map((q, k) => `<section class="qp-p" id="qp-p${k}"><h4>${escapeHtml(qpPreg(q))}</h4>${q.hay.map((h, j) => j < q.hay.length - 1
+      ? `<div class="qp-antes"><span class="lbl">Un intento anterior, ${fmtNum(qpLargo(h.map(i => QP.R[i].t), 'palabra'))} palabras</span>${h.map(i => `<p>${escapeHtml(QP.R[i].t)}</p>`).join('')}</div>` : h.map(una).join('')).join('')}</section>`).join('');
+}
+function qpConsigna(p) {
+  const e = document.getElementById('qp-consigna'); if (!e) return;
+  const c = qpDe(p), b = qpBorr(), mio = p.docs.includes(b.de) ? b : null;
+  if (!c || QP.edita) {
+    e.innerHTML = `<span class="lbl">La consigna</span><form class="cm-pon" id="qp-pon"><textarea rows="5" placeholder="Pega aquí lo que te piden: el correo, la página de Canvas, el trozo del sílabo" aria-label="Lo que te piden" spellcheck="false">${escapeHtml(mio ? mio.t : c ? c.t : '')}</textarea>
+      <div><button type="submit" class="btn pri">Guardar <kbd>⌘↵</kbd></button>${c ? '<button type="button" class="btn" data-qp="deja">Dejarla como estaba</button>' : ''}</div></form>${QP.quitada && p.docs.includes(QP.quitada.de) ? '<div class="ln-quit">Consigna quitada. <button type="button" data-qp="devolver">Deshacer</button></div>' : ''}`;
+    const f = e.querySelector('form'), t = f.querySelector('textarea'), alto = () => { t.style.height = 'auto'; t.style.height = Math.min(420, Math.max(110, t.scrollHeight)) + 'px'; }; alto();
+    const manda = () => {
+      const txt = t.value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trim(); if (!txt) { t.focus(); return; }
+      const at = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19), hechas = c ? qpPasa(c.t, c.hechas, txt) : [];
+      qpGuarda(c ? { ...c, t: txt, hechas, ...(txt === c.t ? {} : { cual: 0 }) } : { id: at.replace(/[-:]/g, '') + '-' + Math.random().toString(36).slice(2, 6).padEnd(4, '0'), t: txt, at, de: p.id });
+      localStorage.removeItem(QP_BORR); QP.edita = false; QP.quitada = null; qpConsigna(p); qpResumen(p);
+    };
+    f.addEventListener('input', () => { alto(); if (t.value.trim()) localStorage.setItem(QP_BORR, JSON.stringify({ de: p.id, t: t.value })); else localStorage.removeItem(QP_BORR); });
+    f.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); manda(); } if (ev.key === 'Escape') { ev.preventDefault(); t.blur(); } });
+    f.addEventListener('submit', ev => { ev.preventDefault(); manda(); });
+    return;
+  }
+  const T = qpTopes(c.t, true), H = new Set(c.hechas || []), sube = lnPend('consignas').some(o => o.id === c.id), va = T[c.cual || 0] === undefined || !c.cual ? T.indexOf(qpElige(T)) : c.cual;
+  e.innerHTML = `<span class="lbl">La consigna</span>${!QP.P.length && T.length > 1 ? `<div class="qp-topes" role="group" aria-label="Contra qué límite">${T.map((x, i) => `<button type="button" class="pz-chip${i === va ? ' on' : ''}" data-qp-cual="${i}">${escapeHtml(qpDice(x))}</button>`).join('')}</div>` : ''}
+    <ul class="qp-cosas">${qpCosas(c.t).map((t, i) => `<li><button type="button" data-qp-hecha="${i}" aria-pressed="${H.has(i)}"><i aria-hidden="true"></i><span>${escapeHtml(t)}</span></button></li>`).join('')}</ul>
+    <div class="ln-ac">${sube ? `<em title="${escapeHtml(LN.aviso || '')}">${LN.aviso ? 'sin subir, guardada aquí' : 'subiendo'}</em>` : ''}<button type="button" data-qp="cambiar">cambiar</button><button type="button" data-qp="quitar">quitar</button></div>`;
+}
+async function qpDePieza(caja, p, vs, vivo) {
+  const v = cpVersion({ v: '' }, '', vs), pegado = OD.pegado?.de === p.id ? OD.pegado : null;
+  const R = pegado ? pzRenglones(pegado.raw) : v ? await pzTexto(v.p) : []; if (!vivo()) return;
+  if (QP.de !== p.id) { QP.de = p.id; QP.edita = false; const b = qpBorr(); if (p.docs.includes(b.de) && qpDe(p)) QP.edita = true; }
+  QP.R = p.kind === 'poema' ? R : odJunta(R); QP.P = qpPartes(QP.R);
+  caja.innerHTML = `<div class="od-hoja qp${QP.P.length ? ' pre' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(qpLargo(QP.R.map(r => r.t)))} palabras</em></header>` : v ? pzCabeza(p, { ...v, w: qpLargo(QP.R.map(r => r.t)) }) : ''}
+      <div class="od-que">${odPega(pegado)}</div>${OD.pega ? odPegaCaja : ''}
+      ${QP.R.length ? `<div id="qp-resumen"></div><p class="qp-pista">Toca un párrafo para que no cuente.</p><div id="qp-texto">${qpTexto(p)}</div>` : '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'}</div>
+    <div id="qp-consigna" class="od-marcas"></div></div>`;
+  odPegaCablea(caja, p); qpConsigna(p); qpResumen(p);
+}
+function qpParrafo(n) {
+  const f = qpFuera(), k = n.dataset.k; if (f.has(k)) f.delete(k); else f.add(k);
+  localStorage.setItem(QP_FUERA, JSON.stringify([...f].slice(-600))); const p = pzPorDoc(view.pieza); if (p) qpResumen(p);
+}
+function qpAccion(ac) {
+  const p = pzPorDoc(view.pieza), c = p && qpDe(p); if (!p) return;
+  if (ac === 'cambiar') { QP.edita = true; qpConsigna(p); document.querySelector('#qp-pon textarea')?.focus(); return; }
+  if (ac === 'deja') { QP.edita = false; localStorage.removeItem(QP_BORR); }
+  if (ac === 'quitar' && c) { QP.quitada = c; qpGuarda(c, true); }
+  if (ac === 'devolver' && QP.quitada) { const l = { ...QP.quitada }; delete l.sha; QP.quitada = null; localStorage.removeItem(QP_BORR); qpGuarda(l); }
+  qpConsigna(p); qpResumen(p);
+}
+/* al terminar de subir, sólo se repinta el aviso, y nunca encima de lo que está escribiendo */
+function qpSube() { const p = view.mode === 'pieza' && PZ.modo === 'pide' && pzPorDoc(view.pieza); if (p && !document.getElementById('qp-pon')) qpConsigna(p); }
+document.addEventListener('click', e => {
+  const q = s => e.target.closest?.(s); let el;
+  if ((el = q('[data-qp]'))) { qpAccion(el.dataset.qp); return; }
+  if ((el = q('[data-qp-va]'))) { document.getElementById('qp-p' + el.dataset.qpVa)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+  if ((el = q('[data-qp-hecha],[data-qp-cual]'))) {
+    const p = pzPorDoc(view.pieza), c = p && qpDe(p); if (!c) return;
+    if (el.dataset.qpCual != null) qpGuarda({ ...c, cual: +el.dataset.qpCual });
+    else { const H = new Set(c.hechas || []), i = +el.dataset.qpHecha; if (H.has(i)) H.delete(i); else H.add(i); qpGuarda({ ...c, hechas: [...H].sort((a, b) => a - b) }); }
+    const foco = el.dataset.qpHecha; qpConsigna(p); qpResumen(p); if (foco != null) document.querySelector(`[data-qp-hecha="${foco}"]`)?.focus({ preventScroll: true }); return;
+  }
+  if ((el = q('[data-qp-l]')) && !String(getSelection())) qpParrafo(el);
+});
+document.addEventListener('keydown', e => { const n = e.target.closest?.('[data-qp-l]'); if (n && e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); qpParrafo(n); } }, true);
+/* FIN LO QUE TE PIDEN */
 
 const CORPUS_STALE_MS = 30 * 60 * 1000;   // auto-refresh the bodega when the cache is older than 30 min
 async function initArchivo() {

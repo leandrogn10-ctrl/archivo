@@ -15,7 +15,9 @@ function load(src) {
   if (g < f || h < g || src.indexOf('/* CP:MOTOR', g + 1) > 0) throw new Error('CP:MOTOR must appear exactly once, after CM:MOTOR');
   const i = src.indexOf('/* OD:MOTOR'), j = src.indexOf('/* /OD:MOTOR */');
   if (i < h || j < i || src.indexOf('/* OD:MOTOR', i + 1) > 0) throw new Error('OD:MOTOR must appear exactly once, after CP:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces};', ctx);
+  const k = src.indexOf('/* QP:MOTOR'), l = src.indexOf('/* /QP:MOTOR */');
+  if (k < j || l < k || src.indexOf('/* QP:MOTOR', k + 1) > 0) throw new Error('QP:MOTOR must appear exactly once, after OD:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + src.slice(k, l) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces,qpTopes,qpElige,qpCuenta,qpLargo,qpPartes,qpVa,qpCuerpo,qpCosas,qpArchivo,qpLeer,qpPasa};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -148,6 +150,31 @@ function run(api) {
   ok('a-mark-comes-back-whole', mb && mb.q === 'and nobody comes to the door' && mb.oido === 1 && mb.t === 'too long' && mb.de === 'D1' && !mb.hecho);
   const ml = api.cmLista([{ id: 'P', docs: ['D1'] }], {}, [mb, { ...mb, id: 'z', oido: 0, quien: 'Ana', q: '' }]);
   ok('a-mark-is-something-to-attend-not-a-reader', ml.every(c => c.falta) && ml.some(c => c.q === mb.q) && api.cmGente(ml).map(g => g.w).join() === 'Ana');
+  // ── LO QUE TE PIDEN
+  const tope = (t, s) => { const x = api.qpElige(api.qpTopes(t, s)); return x ? [x.min || 0, x.max || 0, x.u[0], x.mas || 0].join() : ''; };
+  const casos = { 'Why us? (200 words or less)': '0,200,p,0', 'Why us? (MAX: 1,200 WORDS)': '0,1200,p,0', 'Limit your response to 150-200 words.': '150,200,p,0', 'Why? (~300 words)': '0,300,p,1', 'At least 750 words': '750,0,p,0',
+    'Máximo 500 palabras': '0,500,p,0', 'Entre 800 y 1.000 palabras': '800,1000,p,0', 'Bio (80 characters)': '0,80,c,0', 'Your talents. (250)': '0,250,p,0', 'Introduction (0.5 pages)': '0,0.5,p,0' };
+  ok('the-ways-a-limit-is-written', Object.entries(casos).every(([t, v]) => tope(t) === v) && api.qpTopes('Introduction (0.5 pages)')[0].u === 'pagina');
+  ok('the-hard-limit-wins', tope('Recommended: 250 words, max 400') === '0,400,p,0');
+  ok('a-number-in-his-prose-is-not-a-limit', !tope('That night I wrote 300 words about salt.') && !tope('vocabulary page (10 words) each word') && !tope('The oranges of (1998)') && tope('a 900-word essay on salt', true) === '0,900,p,0');
+  ok('counted-like-google-docs', api.qpCuenta('The well-known river — e.g. Vell’s — has 3.5 bridges[^2] ...') === 8 && api.qpLargo(['ab cd', 'ef'], 'caracter') === 8);
+  const parr = (n, w) => Array.from({ length: n }, (_, i) => w + i).join(' ') + '.', QD = api.pzRenglones(['Notes to self', '1. Why do you want to row with us? (40 words or less)', parr(20, 'oar'), 'What would I say if my crew asked you why the river was so slow that day?', '----', 'Second club:',
+    'Tell us about a bridge you admire.', parr(30, 'arch'), '2. Describe the river that you grew up beside.', '(MAX: 30 WORDS)', 'Versión 1', parr(31, 'mud'), parr(31, 'mud') + ' again', 'What do you hope to learn from your year on the boat? (50 words)'].join('\n\n'));
+  const QP = api.qpPartes(QD), cuenta = q => api.qpLargo((q.hay[q.hay.length - 1] || []).map(i => QD[i].t), 'palabra');
+  ok('each-question-counts-only-its-answer', QP.length === 4 && QP.map(cuenta).join() === '37,30,32,0' && QP.map(q => q.tope?.max || 0).join() === '40,0,30,50');
+  ok('a-limit-on-its-own-line-belongs-to-the-question', QP[2] && QP[2].q.length === 2);
+  ok('two-tries-are-not-added-up', QP[2] && QP[2].hay.length === 2 && api.qpLargo(QP[2].hay[0].map(i => QD[i].t), 'palabra') === 31);
+  const QI = api.pzRenglones('In this reflection you will write about the week (under 400 words):\n\nSummarize the main point of each reading in your own words.\n\nEngage with one idea that surprised you this week.\n\n' + parr(60, 'salt'));
+  ok('instructions-are-not-the-answer', (P => P.length === 1 && P[0].q.length === 3 && P[0].r.length === 1)(api.qpPartes(QI)));
+  ok('a-doc-without-limits-has-no-questions', api.qpPartes(R1).length === 0 && api.qpPartes(P1).length === 0);
+  const va = (n, x) => { const y = api.qpVa(n, x); return y.v + y.d; };
+  ok('over-under-and-about', [va(201, { max: 200 }), va(200, { max: 200 }), va(330, { max: 300, mas: 1 }), va(331, { max: 300, mas: 1 }), va(140, { min: 150, max: 200 }), va(9999, { max: 3, u: 'pagina' })].join() === 'pasa1,bien0,bien-30,pasa31,falta10,0');
+  const PP = api.pzRenglones(['Bridges of Vell', 'A. Student', 'RIVR 101, 4 May', parr(40, 'river'), parr(30, 'salt'), 'Works Cited', 'Vell, A. The River. 1998.'].join('\n\n'));
+  ok('heading-and-sources-set-apart', api.qpCuerpo(PP).length === 2 && api.qpCuerpo(P1).length > 0);
+  const cg = 'About 800 words.\n- Cite two papers\n• Attach the pledge\n\nDue May 4.', con = { id: '20260405T060708-ab12', at: '2026-04-05T06:07:08', de: 'D1', t: cg, hechas: [1, 3], cual: 2 }, cb = api.qpLeer('consignas/' + con.id + '.txt', api.qpArchivo(con), 's');
+  ok('an-assignment-comes-back-whole', cb && cb.t === cg && cb.de === 'D1' && String(cb.hechas) === '1,3' && cb.cual === 2 && api.qpLeer('consignas/x.txt', api.qpArchivo({ ...con, hechas: [], cual: 0 }), 's').hechas === undefined);
+  ok('one-line-per-thing-asked', JSON.stringify(api.qpCosas(cg)) === '["About 800 words.","Cite two papers","Attach the pledge","Due May 4."]' && api.qpCosas(parr(20, 'Oar') + ' ' + parr(20, 'Mud')).length === 2);
+  ok('ticks-follow-their-line', api.qpPasa(cg, [1, 3], 'New first line\n' + cg.replace('- Cite two papers\n', '')).join() === '3');
   return bad;
 }
 const live = run(load(SRC));
@@ -170,6 +197,9 @@ const seams = {
   'it-goes-quiet-when-he-leaves': /u\.onboundary = e => \{ if \(!vivo\(\)\) return; if \(!odPieza\(\)\) \{ odPara\(\); return; \}/, 'another-tab-of-the-piece-silences-it': /if \(PZ\.modo !== 'oido' && OD\.suena\) odPara\(\);/,
   'a-voiceless-browser-does-not-race-through': /performance\.now\(\) - t0 < 150\) \{ odPara\(\);[\s\S]*t0 = performance\.now\(\); speechSynthesis\.speak\(u\)/, 'only-listed-voices-speak': /const v = odHay\(f\.es\)\[0\]; if \(!v\)/,
   'a-mark-is-kept-here-before-it-is-sent': /function odGuarda\(l, quita\) \{[^}]*\n\s*lnPendGuarda\(/,
+  'what-they-ask-is-a-way-to-read-a-piece': /if \(PZ\.modo === 'pide'\) \{ await qpDePieza\(caja, p, vs, vivo\); return; \}/, 'an-assignment-travels-the-same-queue': /consignas: \{ pend: 'archivo\.consignas\.pend', en: 'consignas'/,
+  'assignments-are-pulled': /lnPull\(repo, branch, tree\.tree \|\| \[\], corpus\?\.consignas, 'consignas'\)/, 'assignments-are-kept': /comentarios, carpetas, consignas \};/,
+  'an-upload-never-repaints-what-he-is-typing': /function qpSube\(\) \{[^\n]*!document\.getElementById\('qp-pon'\)\) qpConsigna\(p\); \}/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));
@@ -232,6 +262,20 @@ const plant = [
   ['best-voice-first-and-his-choice-wins', "(v.name === elegida ? 9 : 0)", "0"],
   ['a-mark-comes-back-whole', "${l.oido ? '\\noido: 1' : ''}", ""],
   ['a-mark-is-something-to-attend-not-a-reader', "if (!c.oido) for (const w of cmVoces(c))", "for (const w of cmVoces(c))"],
+  ['the-ways-a-limit-is-written', "|| rango && u !== 'pagina' ||", "||"],
+  ['the-hard-limit-wins', "if (cola && +cola[1]", "if (false && +cola[1]"],
+  ['a-number-in-his-prose-is-not-a-limit', "rango && u !== 'pagina' || suelto)) continue;", "true)) continue;"],
+  ['counted-like-google-docs', ".filter(w => /[\\p{L}\\p{N}]/u.test(w)).length;\nconst qpLargo", ".length;\nconst qpLargo"],
+  ['each-question-counts-only-its-answer', "&& !/\\b(I|my|me|mi|mis|yo)\\b/.test(t)", ""],
+  ['a-limit-on-its-own-line-belongs-to-the-question', "sola && p && !p.tope", "false && p && !p.tope"],
+  ['two-tries-are-not-added-up', "? qpIntentos(R, q.r) : [q.r]", "? [q.r] : [q.r]"],
+  ['instructions-are-not-the-answer', "p && !p.r.length && QP_PIDE.test(x.t)", "false"],
+  ['a-doc-without-limits-has-no-questions', "return P.some(q => q.tope) ? P : [];", "return P.length ? P : [{}];"],
+  ['over-under-and-about', "x.max * (x.mas ? 1.1 : 1)", "x.max"],
+  ['heading-and-sources-set-apart', "fin < 0 ? R : R.slice(0, fin)", "R"],
+  ['an-assignment-comes-back-whole', "`\\nhechas: ${l.hechas.join(',')}`", "''"],
+  ['one-line-per-thing-asked', "qpCuenta(l) > 24 ?", "false ?"],
+  ['ticks-follow-their-line', "H.has(lnClave(c)) ? i : -1", "(hechas || []).includes(i) ? i : -1"],
 ];
 let red = 0;
 for (const [name, ...pares] of plant) {
