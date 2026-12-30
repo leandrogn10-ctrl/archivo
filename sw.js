@@ -1,6 +1,6 @@
 // App-shell service worker — offline-first for the app shell, pass-through for APIs.
 // SLOT: rename CACHE_NAME per app (e.g. 'cuaderno-v1') and bump the suffix to force-refresh clients.
-const CACHE_NAME = 'archivo-v63';   // renamed from the shell slot; bump the suffix to force-refresh clients
+const CACHE_NAME = 'archivo-v64';   // renamed from the shell slot; bump the suffix to force-refresh clients
 // Every sibling PWA is served from the SAME origin (leandrogn10-ctrl.github.io) and shares one CacheStorage:
 // activate deletes only THIS app's old caches — prefix = CACHE_NAME minus its version. The old `k !== CACHE_NAME` filter
 // wiped the siblings' caches (La Olla's, La Forja's media) on every deploy.
@@ -41,7 +41,7 @@ self.addEventListener('fetch', e => {
   if (isHTML) {
     e.respondWith(
       fetch(req).then(res => {
-        if (res && res.status === 200) {
+        if (res && res.status === 200 && !url.search) {   // ?pieza= is the same page: one copy, not one per piece
           const clone = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(req, clone));
         }

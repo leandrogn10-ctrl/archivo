@@ -88,6 +88,14 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   `/claude/json` (measured 22-sep) — don't shorten `ASK_EXPAND_TIMEOUT` below that or it silently
   never runs. Every answer carries a `búsqueda ampliada:` line, including «no corrió — why».
   `node test-consulta.js` pins it on a synthetic corpus (this repo is public) with re-planted controls.
+- **El Taller** (`/* EL TALLER` in index.html; the lens tower beside `clases`) — every piece he has written, its copies grouped,
+  and its old drafts side by side. Google Docs stays the editor; nothing here calls a model. The night's `taller.py` (archivero)
+  writes `taller.json` (the shelf) and `borradores/<doc>/<when>.txt` (one draft each, `.txt` because every `.md` in a folder is
+  pulled as a ficha). `pullCorpus` carries the shelf by its blob sha; a failed fetch keeps the old one and says so. Drafts are
+  fetched when a piece opens. Modes `taller` and `pieza` have their own keys (`pzTecla`, asked BEFORE the street walk, or ←/→ would
+  leave the piece). A piece is found by ANY of its Doc ids (`pzPorDoc`): the one that heads it changes when a copy is edited.
+  Seams: the ficha's plate, the class page, Hoy, and `?pieza=<docId>`. `state.tallerFuera` = Docs he took off the shelf.
+  `node test-taller.js` pins the comparison engine (between the `PZ:MOTOR` marks) on invented text, with re-planted defects.
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the
