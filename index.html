@@ -1065,6 +1065,40 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
 .ln-hoy{padding:6px 4px 16px;cursor:pointer}
 .ln-hoy p{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:var(--ink);white-space:pre-line;margin:0}
 .ln-hoy span{font-size:var(--t3);color:var(--ink-3)}
+/* ── LO QUE TE DIJERON ── el pasaje en serif, porque es suyo; el comentario en la letra de la interfaz, porque es de otro */
+.cm-grupo{margin:0 4px 26px}
+.cm-grupo h3{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-size:18px;font-weight:500;padding:16px 0 8px;border-bottom:1px solid var(--lamp-hair);margin:0}
+.cm-grupo h3 a{color:var(--ink);cursor:pointer;min-width:0;border:0}
+.cm-grupo h3 a:hover{color:var(--brass-2)}
+.cm-grupo h3 span{flex:none;font-family:var(--ui);font-size:var(--t3);color:var(--ink-3);font-weight:400}
+.cm{padding:14px 12px 12px;border-bottom:1px solid var(--hair)}
+.cm.sel{background:var(--s1);box-shadow:inset 2px 0 0 var(--brass)}
+.cm blockquote{font-family:var(--serif);font-size:15.5px;line-height:1.55;color:var(--ink-2);margin:0 0 8px;padding-left:12px;border-left:2px solid var(--lamp-hair);overflow-wrap:anywhere}
+.cm p,.pz-cuerpo .cm p{font-family:var(--ui);font-size:15px;line-height:1.55;color:var(--ink);margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.cm.ya p,.pz-cuerpo .cm.ya p{color:var(--ink-2)}
+.cm p i{color:var(--ink-3);font-style:normal}
+.cm .cm-re,.pz-cuerpo .cm .cm-re{margin-top:6px;padding-left:12px;font-size:14px;color:var(--ink-2)}
+.cm .cm-re b{font-weight:500;color:var(--ink-3)}
+.cm mark{background:none;color:var(--brass-2)}
+.cm-ok{color:var(--c-sage-fg)}
+.cm-quien{font-size:var(--t3);color:var(--ink-2);padding:0;cursor:pointer}
+.cm-quien:hover{color:var(--brass-2)}
+.cm-hoja{max-width:74ch}
+.cm-corte{display:block;margin-top:28px;padding-bottom:6px}
+.cm-pon{margin:0 0 14px;padding:12px 14px;background:var(--s1);border:1px solid var(--lamp-hair);border-radius:6px}
+.cm-pon:focus-within{border-color:color-mix(in srgb,var(--brass) 60%,transparent)}
+.cm-pon textarea,.cm-pon input{background:none;border:0;outline:0;color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5;padding:2px 0}
+.cm-pon textarea{width:100%;resize:none;overflow:auto}
+.cm-pon input{flex:1;min-width:120px;border-bottom:1px solid var(--hair)}
+.cm-pon ::placeholder{color:var(--ink-3)}
+.cm-pon>div{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.cm-pon .btn{width:auto}
+@media(hover:none){.cm-pon kbd{display:none}}
+.cm-persona{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--hair);cursor:pointer}
+.cm-persona b{font-family:var(--serif);font-size:16px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-persona:hover b,.cm-persona.on b{color:var(--brass-2)}
+.cm-persona span{grid-column:1;font-size:var(--t3);color:var(--ink-3)}
+.cm-persona em{grid-column:2;grid-row:1;font-style:normal;font-size:var(--t3);color:var(--ink-3);align-self:baseline}
 .jx-kin b.ln-q{font-style:italic;font-weight:400}
 .pz-cuerpo .pz-cortes .ln-guarda{display:block;font-family:var(--ui);font-size:var(--t3);color:var(--ink-3);padding:4px 0 0;cursor:pointer}
 .pz-cortes .ln-guarda:hover{color:var(--brass-2)}
@@ -2891,9 +2925,11 @@ async function pullCorpus() {
     } catch (e) {}
     // fetchedAt 0 on a partial pull → the next open auto-pulls the remainder immediately.
     const taller = await pzPull(repo, (tree.tree || []).find(f => f.path === 'taller.json'), corpus?.taller || null);
-    const lineas = await lnPull(repo, branch, tree.tree || [], corpus?.lineas);
+    const lineas = await lnPull(repo, branch, tree.tree || [], corpus?.lineas, 'cuaderno');
+    const dichos = await lnPull(repo, branch, tree.tree || [], corpus?.dichos, 'comentarios');
+    const comentarios = await cmPull(repo, (tree.tree || []).find(f => f.path === 'comentarios.json'), corpus?.comentarios || null);
     // `route` rides along so settings can print which door actually served, not which was tried.
-    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas };
+    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas, dichos, comentarios };
     kinReset();   // los memos de la unión no sobreviven a un barrido
     warmSearchIndex();
     saveCorpusCache();
@@ -3933,7 +3969,7 @@ const S = {
   get drawer(){
     if (view.mode === 'classes') return 'clases';
     if (view.mode === 'class')   return 'clase:' + view.course;
-    if (view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno') return 'taller';
+    if (view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios') return 'taller';
     if (view.mode === 'note')    return view.drawer || 'todo';
     return view.drawer;
   }
@@ -6031,14 +6067,14 @@ document.addEventListener('keydown', e => {
      primero las lentes, después los cajones— y da la vuelta por los dos
      extremos. Va antes de `listLive()` porque cambiar de cajón tiene sentido
      también desde la mesa, la sala o una lista vacía. */
-  if ((view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno') && pzTecla(e)) { e.preventDefault(); return; }
+  if ((view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios') && pzTecla(e)) { e.preventDefault(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     if (view.mode === 'note') return;                 // en el folio, ← → son del texto
     e.preventDefault();
     const calle = PANO.street();
     if (!calle.length) return;
     const actual = view.mode === 'classes' || view.mode === 'class' ? 'clases'
-      : view.mode === 'taller' || view.mode === 'cuaderno' ? 'taller' : view.drawer;
+      : view.mode === 'taller' || view.mode === 'cuaderno' || view.mode === 'comentarios' ? 'taller' : view.drawer;
     const at = calle.indexOf(actual);
     const paso = e.key === 'ArrowRight' ? 1 : -1;
     const next = at < 0 ? (e.key === 'ArrowRight' ? 0 : calle.length - 1)
@@ -6376,6 +6412,7 @@ function renderView() {
   if (view.mode === 'taller') { renderTaller(root); return; }
   if (view.mode === 'pieza') { renderPieza(root); return; }
   if (view.mode === 'cuaderno') { renderCuaderno(root); return; }
+  if (view.mode === 'comentarios') { renderComentarios(root); return; }
   if (view.mode === 'classes') {   // the class index: semesters → classes, drawn from every drawer's course: field
     const withCourse = corpus.notes.filter(n => n.fm.course);
     header.textContent = 'Clases';
@@ -6656,7 +6693,7 @@ const PZ_CLASE = { poema: 'Poemas', cuento: 'Cuentos', personal: 'Personales', g
   respuesta: 'Respuestas de lectura', articulo: 'Artículos', memo: 'Memos y propuestas', solicitud: 'Ensayos de solicitud', carta: 'Cartas de presentación' };
 const PZ_UNA = { poema: 'poema', cuento: 'cuento', personal: 'personal', guion: 'guion', discurso: 'discurso', ensayo: 'ensayo',
   respuesta: 'respuesta', articulo: 'artículo', memo: 'memo', solicitud: 'solicitud', carta: 'carta' };
-const PZ = { clase: null, fuera: false, sel: 0, items: [], textos: new Map(), a: null, b: null, cortes: false, de: null, turno: 0 };
+const PZ = { clase: null, fuera: false, sel: 0, items: [], textos: new Map(), a: null, b: null, modo: 'lado', de: null, turno: 0 };
 const pzIdx = () => corpus?.taller?.data || null;
 /* fuera del estante: se guardan ids de Doc y basta con que UNO de la pieza esté, porque el que la encabeza cambia */
 function pzFuera() { const f = new Set(state.tallerFuera || []); return p => p.docs.some(d => f.has(d)); }
@@ -6716,6 +6753,7 @@ function pzFila(p, i) {
     <div class="rfoot"><span>${escapeHtml(pzFecha(p.last))}</span><span class="sp">·</span><span>${pzCuantos(p.words, 'palabra', 'palabras')}</span>
       ${vs.length > 1 ? `<span class="sp">·</span><span class="drw">${vs.length} borradores</span>` : ''}
       ${p.docs.length > 1 ? `<span class="sp">·</span><span>${p.docs.length} copias</span>` : ''}
+      ${CM.n[p.id] ? `<span class="sp">·</span><span>${pzCuantos(CM.n[p.id], 'comentario', 'comentarios')}</span>` : ''}
       ${p.course ? `<span class="sp">·</span><span class="crs">${escapeHtml(courseLabel(p.course))}</span>` : ''}
       ${p.private ? `<span class="sp">·</span><span class="priv">privado</span>` : ''}</div></div>`;
 }
@@ -6733,6 +6771,7 @@ function renderTaller(root) {
   if (PZ.fuera && !nf.length) PZ.fuera = false;
   PZ.items = PZ.fuera ? nf : todas.filter(p => !PZ.clase || p.kind === PZ.clase);
   PZ.sel = Math.max(0, Math.min(PZ.sel, PZ.items.length - 1));
+  CM.n = {}; cmTodos().forEach(c => { CM.n[c.p] = (CM.n[c.p] || 0) + 1; });
   const nb = todas.reduce((s, p) => s + p.drafts, 0);
   document.getElementById('view-meta').innerHTML = `<b>${fmtNum(todas.length)}</b> piezas · ${fmtNum(nb)} versiones guardadas`
     + (x.pending ? ` · <span title="Google no contestó por estos documentos; se vuelve a preguntar esta noche">${x.pending} por revisar</span>` : '');
@@ -6778,17 +6817,19 @@ function renderPieza(root) {
   const x = pzIdx(), p = x && pzPorDoc(view.pieza);
   if (!p) { view = { mode: 'taller', drawer: null, slug: null, q: '' }; renderTaller(root); return; }
   const vs = pzVersiones(p, x.docs);
-  if (PZ.de !== p.id || PZ.b >= vs.length) { PZ.de = p.id; PZ.b = 0; PZ.a = vs.length > 1 ? 1 : null; PZ.cortes = false; }
+  if (PZ.de !== p.id || PZ.b >= vs.length) { PZ.de = p.id; PZ.b = 0; PZ.a = vs.length > 1 ? 1 : null; PZ.modo = 'lado'; }
   document.getElementById('current-view').textContent = p.title;
   document.getElementById('view-meta').innerHTML = `${escapeHtml(PZ_UNA[p.kind] || p.kind)} · <b>${fmtNum(p.words)}</b> palabras · ${pzCuantos(vs.length, 'versión', 'versiones')}`;
   const fichas = [...new Set(p.docs.flatMap(d => x.docs[d]?.fichas || []))].map(noteBySlug).filter(Boolean);
   const kin = (p.kin || []).map(([id, c]) => ({ q: pzPorDoc(id), c })).filter(k => k.q && !pzFuera()(k.q));
+  const nd = cmTodos().filter(c => c.p === p.id).length;
+  const modo = (k, t, n) => `<button type="button" class="pz-chip${PZ.modo === k ? ' on' : ''}" data-modo="${k}">${t}${n ? ` <b>${n}</b>` : ''}</button>`;
   root.innerHTML = `<div class="pz" style="--h:${PANO.hue('taller')};--hi:${PANO.ink('taller')}">
     <a class="back-btn" data-taller="1">← al taller</a>
     <div class="pz-cab"><div class="pz-docs">${pzDocsHtml(p)}</div>
       ${p.course ? `<button type="button" class="btn" data-curso="${escapeHtml(p.course)}">Clase: ${escapeHtml(courseLabel(p.course))}</button>` : ''}</div>
-    ${vs.length > 1 ? `<div class="pz-calle" role="group" aria-label="borradores">${pzCalle(vs, 86, true)}</div>
-      <div class="pz-modo"><button type="button" class="pz-chip${PZ.cortes ? '' : ' on'}" data-modo="lado">Lado a lado</button><button type="button" class="pz-chip${PZ.cortes ? ' on' : ''}" data-modo="cortes">Lo que cortaste</button></div>` : ''}
+    ${vs.length > 1 ? `<div class="pz-calle" role="group" aria-label="borradores">${pzCalle(vs, 86, true)}</div>` : ''}
+    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}</div>
     <div id="pz-cuerpo" class="pz-cuerpo${p.kind === 'poema' ? ' verso' : ''}" aria-live="polite"><p class="pz-nota">trayendo el texto…</p></div>
     <div class="junction">
       ${lnDePieza(p)}
@@ -6797,8 +6838,8 @@ function renderPieza(root) {
     </div></div>`;
   wireOpeners(root);
   root.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', e => pzElegir(+b.dataset.v, e.shiftKey)));
-  root.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => pzModo(b.dataset.modo === 'cortes')));
-  document.getElementById('pkeys').innerHTML = [...(vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []),
+  root.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => pzModo(b.dataset.modo)));
+  document.getElementById('pkeys').innerHTML = [...(vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []), '<kbd>m</kbd> lo que te dijeron',
     '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
   const cal = root.querySelector('.pz-calle'); if (cal) cal.scrollLeft = cal.scrollWidth;
   pzPintar(p, vs);
@@ -6808,13 +6849,13 @@ function pzElegir(i, derecha) {
   if (derecha) PZ.b = i; else PZ.a = i;
   if (PZ.a === PZ.b) { if (derecha) PZ.a = null; else if (i > 0) PZ.b = 0; else PZ.a = null; }
   if (PZ.a != null && PZ.a < PZ.b) [PZ.a, PZ.b] = [PZ.b, PZ.a];
-  PZ.cortes = false; pzRefresca();
+  PZ.modo = 'lado'; pzRefresca();
 }
-function pzModo(c) { PZ.cortes = c; pzRefresca(); }
+function pzModo(m) { PZ.modo = m; pzRefresca(); }
 function pzRefresca() {   // sin repintar la vista entera: la lectura no salta arriba en cada flecha
   const p = pzPorDoc(view.pieza), vs = pzVersiones(p, pzIdx().docs);
-  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && !PZ.cortes); b.classList.toggle('der', i === PZ.b); });
-  document.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', (b.dataset.modo === 'cortes') === PZ.cortes));
+  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice'); });
+  document.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === PZ.modo));
   pzPintar(p, vs);
 }
 const pzMarca = (L, cls) => L.map(([t, c]) => c && t.trim() ? `<${cls}>${escapeHtml(t)}</${cls}>` : escapeHtml(t)).join('');
@@ -6825,9 +6866,11 @@ function pzCabeza(p, v) {
 async function pzPintar(p, vs) {
   const mio = ++PZ.turno, caja = document.getElementById('pz-cuerpo'); if (!caja) return;
   const vivo = () => mio === PZ.turno && caja.isConnected;
+  caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice');
+  if (PZ.modo === 'dice') { cmDePieza(caja, p); return; }
   if (!vs.length) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
   try {
-    if (PZ.cortes) {
+    if (PZ.modo === 'cortes') {
       const T = await Promise.all(vs.map(v => pzTexto(v.p))); if (!vivo()) return;
       const u = Math.max(0, vs.findIndex(v => !v.part));   // contra una copia recortada, medio texto parecería cortado
       const g = pzCortes(vs.slice(u + 1).map((v, i) => ({ ...v, renglones: T[u + 1 + i] })), T[u]);
@@ -6877,6 +6920,7 @@ function pzEnlace() {
 function pzTecla(e) {
   const k = e.key;
   if (view.mode === 'cuaderno') return lnTecla(e);
+  if (view.mode === 'comentarios') return cmTecla(e);
   if (view.mode === 'taller' && k === 'n') { LN.enfoca = true; view = { mode: 'cuaderno', drawer: null, slug: null, q: '' }; renderAll(); return true; }
   if (view.mode === 'taller') {
     const paso = k === 'k' || k === 'ArrowDown' ? 1 : k === 'j' || k === 'ArrowUp' ? -1 : 0, p = PZ.items[PZ.sel];
@@ -6890,10 +6934,11 @@ function pzTecla(e) {
   if ((k === 'ArrowLeft' || k === 'ArrowRight')) {
     if (vs.length < 2) return true;
     const i = (PZ.a == null ? PZ.b : PZ.a) + (k === 'ArrowLeft' ? 1 : -1);
-    if (i > PZ.b && i < vs.length) { PZ.a = i; PZ.cortes = false; pzRefresca(); document.querySelector(`.pz-ed[data-v="${i}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    if (i > PZ.b && i < vs.length) { PZ.a = i; PZ.modo = 'lado'; pzRefresca(); document.querySelector(`.pz-ed[data-v="${i}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     return true;
   }
-  if (k === 'c' && vs.length > 1) { pzModo(!PZ.cortes); return true; }
+  if (k === 'c' && vs.length > 1) { pzModo(PZ.modo === 'cortes' ? 'lado' : 'cortes'); return true; }
+  if (k === 'm') { pzModo(PZ.modo === 'dice' ? 'lado' : 'dice'); return true; }
   if (k === 'd' && p) { pzDoc(p); return true; }
   const paso = { k: FOLIO_PASO, ArrowDown: FOLIO_PASO, j: -FOLIO_PASO, ArrowUp: -FOLIO_PASO, PageDown: alto, PageUp: -alto, ' ': e.shiftKey ? -alto : alto }[k];
   if (paso != null) { folioScroll(paso); return true; }
@@ -6924,7 +6969,7 @@ document.addEventListener('click', e => {
   if ((el = q('[data-curso]'))) { view = { mode: 'class', course: el.dataset.curso, drawer: null, slug: null, q: '' }; renderAll(); return; }
   if ((el = q('[data-taller]'))) { PZ.volver = view.mode === 'pieza'; view = { mode: 'taller', drawer: null, slug: null, q: '' }; renderAll(); return; }
   if ((el = q('.pz-fila[data-pz]')) && !matchMedia('(max-width:1060px)').matches && +el.dataset.pz !== PZ.sel) { pzSel(+el.dataset.pz); return; }
-  if ((el = q('[data-pieza]'))) { pzAbrir(el.dataset.pieza); if (el.dataset.cortes) pzModo(true); }
+  if ((el = q('[data-pieza]'))) { pzAbrir(el.dataset.pieza); if (el.dataset.modoPieza && view.mode === 'pieza') pzModo(el.dataset.modoPieza); }
 });
 /* FIN EL TALLER */
 
@@ -6983,26 +7028,28 @@ function lnDeHoy(lineas, usos, dia) {
 }
 /* /LN:MOTOR */
 
-const LN_PEND = 'archivo.lineas.pend', LN_BORR = 'archivo.lineas.borrador', LN_IDB = 'archivo.taller.textos';
+const LN_CAJON = { cuaderno: { pend: 'archivo.lineas.pend', en: 'lineas', archivo: lnArchivo, leer: lnLeer, uno: 'una línea' },
+  comentarios: { pend: 'archivo.dichos.pend', en: 'dichos', archivo: l => cmArchivo(l), leer: (...a) => cmLeer(...a), uno: 'un comentario' } };
+const LN_BORR = 'archivo.lineas.borrador', LN_IDB = 'archivo.taller.textos';
 const LN = { sel: -1, edita: null, quitada: null, ya: new Map(), indice: null, cargando: null, aviso: '', subiendo: false, ver: 'todas' };
 const lnTodas = () => corpus?.lineas || [];
 const lnUsos = () => pzIdx()?.uses || {};
-const lnPend = () => { try { const a = JSON.parse(localStorage.getItem(LN_PEND) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-const lnPendGuarda = a => a.length ? localStorage.setItem(LN_PEND, JSON.stringify(a)) : localStorage.removeItem(LN_PEND);
+const lnPend = (dir = 'cuaderno') => { try { const a = JSON.parse(localStorage.getItem(LN_CAJON[dir].pend) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+const lnPendGuarda = (a, dir = 'cuaderno') => a.length ? localStorage.setItem(LN_CAJON[dir].pend, JSON.stringify(a)) : localStorage.removeItem(LN_CAJON[dir].pend);
 const lnRecientes = () => { const lim = Date.now() - 600000; for (const [k, t] of LN.ya) if (t < lim) LN.ya.delete(k); return new Set(LN.ya.keys()); };
 const lnGuardada = t => { const k = lnClave(t); return lnTodas().some(l => lnClave(l.t) === k); };
 
-async function lnPull(repo, branch, tree, old) {
-  const files = tree.filter(f => f.type === 'blob' && /^cuaderno\/[^/]+\.txt$/.test(f.path)), prev = new Map((old || []).map(l => [l.id, l]));
-  const id = f => f.path.slice(9, -4), out = [], faltan = [];
+async function lnPull(repo, branch, tree, old, dir) {
+  const { en, leer } = LN_CAJON[dir], files = tree.filter(f => f.type === 'blob' && f.path.startsWith(dir + '/') && /^[^/]+\/[^/]+\.txt$/.test(f.path)), prev = new Map((old || []).map(l => [l.id, l]));
+  const id = f => f.path.slice(dir.length + 1, -4), out = [], faltan = [];
   for (const f of files) { const o = prev.get(id(f)); if (o && o.sha === f.sha) out.push(o); else faltan.push(f); }
   try {
     for (let i = 0; i < faltan.length; i += GQL_BATCH) {
       const lote = faltan.slice(i, i + GQL_BATCH), got = await lnTextos(repo, branch, lote.map(f => f.path));
-      for (const f of lote) { const l = got[f.path] != null ? lnLeer(f.path, got[f.path], f.sha) : prev.get(id(f)); if (l) out.push(l); }
+      for (const f of lote) { const l = got[f.path] != null ? leer(f.path, got[f.path], f.sha) : prev.get(id(f)); if (l) out.push(l); }
     }
-  } catch (e) { console.warn('cuaderno', e); toast('el cuaderno no llegó completo: ' + String(e.message || e).slice(0, 70), true); return old || []; }
-  return lnFundir(out, lnTodas(), lnPend(), lnRecientes());   // lnTodas y no `old`: pudo guardar una mientras esto viajaba
+  } catch (e) { console.warn('cuaderno', e); toast((dir === 'cuaderno' ? 'el cuaderno no llegó completo: ' : 'tus comentarios anotados no llegaron completos: ') + String(e.message || e).slice(0, 70), true); return old || []; }
+  return lnFundir(out, corpus?.[en] || [], lnPend(dir), lnRecientes());   // lo de ahora y no `old`: pudo guardar una mientras esto viajaba
 }
 async function lnTextos(repo, branch, paths) {   // → { path: texto }, sólo los que llegaron enteros
   const [owner, name] = repo.split('/');
@@ -7013,7 +7060,7 @@ async function lnTextos(repo, branch, paths) {   // → { path: texto }, sólo l
 }
 
 /* ── escribir: primero aquí, luego a la bodega. La cola sobrevive a cerrar la pestaña y a no tener red. ── */
-function lnPon(o) { lnPendGuarda([...lnPend().filter(x => x.id !== o.id), o]); LN.ya.set(o.id, Date.now()); saveCorpusCache(); lnSube(); }
+function lnPon(o, dir = 'cuaderno') { lnPendGuarda([...lnPend(dir).filter(x => x.id !== o.id), o], dir); LN.ya.set(o.id, Date.now()); saveCorpusCache(); lnSube(); }
 function lnNueva(t, como, de) {
   t = String(t).replace(/\r/g, '').replace(/[ \t]+$/gm, '').trim(); if (!t || !corpus) return null;
   const at = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
@@ -7027,23 +7074,23 @@ async function lnSube() {
   if (LN.subiendo || !state.settings.sync.githubPat) return;
   LN.subiendo = true; LN.aviso = '';
   try {
-    for (let o; (o = lnPend()[0]);) {
-      const path = `cuaderno/${o.id}.txt`, antes = JSON.stringify(o);
+    for (const [dir, c] of Object.entries(LN_CAJON)) for (let o; (o = lnPend(dir)[0]);) {
+      const path = `${dir}/${o.id}.txt`, antes = JSON.stringify(o);
       const r = await ghGetOr404(path);
       let sha = null;
-      if (o.op === 'del') { if (r) await ghWrite('DELETE', path, { message: 'cuaderno: una línea menos', sha: r.sha }); }
+      if (o.op === 'del') { if (r) await ghWrite('DELETE', path, { message: `${dir}: ${c.uno} menos`, sha: r.sha }); }
       else {
-        const raw = lnArchivo(o.l);
+        const raw = c.archivo(o.l);
         if (r && b64ToUtf8(r.content) === raw) sha = r.sha;                      // ya había llegado: la respuesta se perdió, no la línea
-        else sha = (await (await ghWrite('PUT', path, { message: 'cuaderno: una línea', content: utf8ToB64(raw), ...(r ? { sha: r.sha } : {}) })).json()).content?.sha || null;
+        else sha = (await (await ghWrite('PUT', path, { message: `${dir}: ${c.uno}`, content: utf8ToB64(raw), ...(r ? { sha: r.sha } : {}) })).json()).content?.sha || null;
       }
-      const l = lnTodas().find(x => x.id === o.id); if (l && sha) l.sha = sha;
-      lnPendGuarda(lnPend().filter(x => JSON.stringify(x) !== antes));           // si la cambió mientras subía, la nueva sigue en la cola
+      const l = (corpus?.[c.en] || []).find(x => x.id === o.id); if (l && sha) l.sha = sha;
+      lnPendGuarda(lnPend(dir).filter(x => JSON.stringify(x) !== antes), dir);   // si la cambió mientras subía, la nueva sigue en la cola
       LN.ya.set(o.id, Date.now());
     }
     saveCorpusCache();
   } catch (e) { console.warn('cuaderno', e); LN.aviso = String(e.message || e).slice(0, 80); }
-  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista();
+  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista(); cmRefresca();
 }
 window.addEventListener('online', () => lnSube());
 
@@ -7078,7 +7125,7 @@ function lnIndice() {
 }
 
 /* ── la sala ── */
-const pzPestañas = on => `<nav class="pz-tabs"><button type="button" class="${on === 'taller' ? 'on' : ''}" data-taller="1">Estante</button><button type="button" class="${on === 'cuaderno' ? 'on' : ''}" data-cuaderno="1">Cuaderno</button></nav>`;
+const pzPestañas = on => `<nav class="pz-tabs"><button type="button" class="${on === 'taller' ? 'on' : ''}" data-taller="1">Estante</button><button type="button" class="${on === 'cuaderno' ? 'on' : ''}" data-cuaderno="1">Cuaderno</button><button type="button" class="${on === 'comentarios' ? 'on' : ''}" data-comentarios="1">Lo que te dijeron</button></nav>`;
 function lnMarca(t, q) {
   const ws = new Set(pzPalabras(q)); if (!ws.size) return escapeHtml(t);
   return t.split(/([\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*)/u).map((s, i) => i % 2 && [...ws].some(w => pzNorm(s).startsWith(w)) ? `<mark>${escapeHtml(s)}</mark>` : escapeHtml(s)).join('');
@@ -7136,7 +7183,7 @@ const LN_CREA = new Set(['poema', 'cuento', 'personal', 'guion', 'discurso']);
 function lnPasaje(e, q) {
   const p = pzPorDoc(e.p), ya = lnGuardada(e.t);
   return `<div class="ln-pas${e.cortado ? ' cortado' : ''}"><p>${lnMarca(e.t.length > 420 ? e.t.slice(0, 420) + '…' : e.t, q)}</p>
-    <div class="ln-pie"><a data-pieza="${escapeHtml(e.p)}"${e.cortado ? ' data-cortes="1"' : ''}>${escapeHtml(p?.title || '')}</a><span>${escapeHtml(pzFecha(e.at.slice(0, 10)))}${e.cortado ? ' · lo cortaste' : ''}</span>
+    <div class="ln-pie"><a data-pieza="${escapeHtml(e.p)}"${e.cortado ? ' data-modo-pieza="cortes"' : ''}>${escapeHtml(p?.title || '')}</a><span>${escapeHtml(pzFecha(e.at.slice(0, 10)))}${e.cortado ? ' · lo cortaste' : ''}</span>
       <span class="ln-ac"><button type="button" data-ln-copia="${escapeHtml(e.t)}">copiar</button>${ya ? '<em>en el cuaderno</em>' : `<button type="button" data-ln-corte="${escapeHtml(e.t)}" data-de="${escapeHtml(e.p)}" data-como="${e.cortado ? 'corte' : 'mano'}">guardar</button>`}</span></div></div>`;
 }
 function lnVista() {
@@ -7196,6 +7243,165 @@ document.addEventListener('click', e => {
   if ((el = q('.ln[data-i]')) && !q('a,button') && !String(getSelection())) { LN.sel = +el.dataset.i; lnLista(); }
 });
 /* FIN EL CUADERNO */
+
+/* ══════════════════════════════════════════════════════════════════════
+   LO QUE TE DIJERON — los comentarios de otra gente sobre lo que escribe, juntos y para siempre.
+   Dos fuentes: los márgenes de sus Google Docs, que trae de noche `taller.py` (`comentarios.json`, sólo lectura aquí), y los
+   que él anota porque se los dijeron en clase, por correo o en papel (`comentarios/<id>.txt`, por la misma cola que las líneas).
+   Nadie los resume ni los puntúa: es lo que dijeron, quién, cuándo, y si el pasaje que señalaban sigue igual.
+   ══════════════════════════════════════════════════════════════════════ */
+/* CM:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con PZ:MOTOR y LN:MOTOR delante) */
+const cmRaya = s => String(s || '').replace(/\s+/g, ' ').trim();
+const cmArchivo = l => `---\ntype: comentario\nat: ${l.at}\nquien: ${cmRaya(l.quien)}\nde: ${l.de}${l.hecho ? '\nhecho: 1' : ''}\n---\n${l.t}\n`;
+function cmLeer(path, raw, sha) {
+  const l = lnLeer(path, raw, sha), de = /^de: (.+)$/m, m = /^---\n([\s\S]*?)\n---/.exec(raw.replace(/\r/g, '')); if (!l || !m) return null;
+  const { como, ...x } = l; return { ...x, quien: cmRaya(/^quien:(.*)$/m.exec(m[1])?.[1]), de: cmRaya(de.exec(m[1])?.[1]), ...(/^hecho: 1$/m.test(m[1]) ? { hecho: 1 } : {}) };
+}
+/* Todo junto, lo más nuevo primero. `falta` = queda algo por hacer: sigue abierto en Google y no ha cambiado el pasaje, o lo anotó y no lo marcó. */
+function cmLista(piezas, docs, dichos) {
+  const de = new Map(piezas.flatMap(p => p.docs.map(d => [d, p.id]))), out = [];
+  for (const [doc, cs] of Object.entries(docs || {})) if (de.has(doc)) for (const c of cs) out.push({ ...c, doc, p: de.get(doc), falta: !!c.open && !c.lost && c.same !== 0 });
+  for (const l of dichos || []) out.push({ id: l.id, at: l.at, who: l.quien, t: l.t, doc: l.de, p: de.get(l.de) || null, mano: 1, hecho: !!l.hecho, falta: !l.hecho });
+  return out.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+}
+const cmVoces = c => [...new Set([c.who, ...(c.re || []).map(r => r.who)].filter(Boolean))];
+function cmFiltra(lista, { ver, clases, quien, q, desde }) {
+  const toks = pzPalabras(q || '');
+  return lista.filter(c => (ver !== 'falta' || (c.falta && c.at >= desde)) && (!clases || clases.has(c.p)) && (!quien || cmVoces(c).includes(quien))
+    && (!toks.length || (k => toks.every(w => k.includes(' ' + w)))(' ' + pzPalabras([c.t, c.q, ...cmVoces(c), ...(c.re || []).map(r => r.t)].join(' ')).join(' '))));
+}
+function cmGente(lista) {   // quién lo ha leído: cuántas veces, en cuántas piezas, y la última
+  const g = new Map();
+  for (const c of lista) for (const w of cmVoces(c)) { const x = g.get(w) || { w, n: 0, ps: new Set(), at: '' }; x.n++; x.ps.add(c.p); if (c.at > x.at) x.at = c.at; g.set(w, x); }
+  return [...g.values()].map(x => ({ w: x.w, n: x.n, piezas: x.ps.size, at: x.at })).sort((a, b) => b.at.localeCompare(a.at));
+}
+/* /CM:MOTOR */
+
+const CM_BORR = 'archivo.dichos.borrador';
+const CM = { ver: 'todos', clase: null, quien: null, q: '', sel: -1, items: [], n: {}, quitado: null };
+const cmDichos = () => corpus?.dichos || [];
+const cmTodos = () => { const f = new Set(pzAll().flatMap(p => p.docs)), x = pzIdx(); return cmLista(pzAll(), corpus?.comentarios?.data.docs, cmDichos().filter(l => f.has(l.de) || !x?.pieces.some(p => p.docs.includes(l.de)))); };
+const cmBorr = () => { try { return JSON.parse(localStorage.getItem(CM_BORR) || 'null') || {}; } catch { return {}; } };
+
+async function cmPull(repo, f, old) {
+  if (!f || (old && old.sha === f.sha)) return old;
+  try {
+    const data = JSON.parse(b64ToUtf8((await ghGet(`/repos/${repo}/git/blobs/${f.sha}`)).content));
+    if (data.v !== 1 || !data.docs) throw new Error('formato desconocido');
+    return { sha: f.sha, data };
+  } catch (e) { console.warn('comentarios', e); toast('los comentarios de tus Docs no llegaron: ' + String(e.message || e).slice(0, 70), true); return old; }
+}
+function cmGuarda(l) { corpus.dichos = [l, ...cmDichos().filter(x => x.id !== l.id)].sort((a, b) => b.at.localeCompare(a.at)); lnPon({ op: 'put', id: l.id, l: { ...l } }, 'comentarios'); }
+function cmNuevo(quien, t, de) {
+  const at = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  cmGuarda({ id: at.replace(/[-:]/g, '') + '-' + Math.random().toString(36).slice(2, 6).padEnd(4, '0'), t, at, quien, de });
+}
+function cmAccion(ac, id) {
+  if (ac === 'devolver') { const l = CM.quitado; CM.quitado = null; if (l) { delete l.sha; cmGuarda(l); } cmRefresca(); return; }
+  const l = cmDichos().find(x => x.id === id); if (!l) return;
+  if (ac === 'hecho') { const n = { ...l }; if (n.hecho) delete n.hecho; else n.hecho = 1; cmGuarda(n); }
+  if (ac === 'quitar') { corpus.dichos = cmDichos().filter(x => x.id !== id); CM.quitado = l; lnPon({ op: 'del', id }, 'comentarios'); }
+  if (ac === 'cambiar') {
+    localStorage.setItem(CM_BORR, JSON.stringify({ id, quien: l.quien, t: l.t, de: l.de }));
+    if (view.mode !== 'pieza') { const p = pzPorDoc(l.de); if (!p) return; pzAbrir(p.id); }
+    PZ.modo = 'dice'; pzRefresca(); document.getElementById('cm-t')?.focus(); return;
+  }
+  cmRefresca();
+}
+/* sólo la lista: ni el buscador ni el formulario pierden el foco */
+function cmRefresca() {
+  if (view.mode === 'comentarios') { cmPinta(); return; }
+  const l = document.getElementById('cm-pieza'), p = view.mode === 'pieza' && pzPorDoc(view.pieza); if (l && p) l.innerHTML = cmDeEsta(p);
+}
+
+/* ── un comentario ── */
+function cmFila(c, i, q) {
+  const m = t => lnMarca(t, q || ''), quien = w => w ? escapeHtml(w) : 'tú', url = !c.mano && !c.lost && pzEnlaceDoc(c.doc, pzIdx()?.docs[c.doc]);
+  const estado = c.mano ? (c.hecho ? '<span class="cm-ok">hecho</span>' : '') : c.lost ? '<span>ya no está en Google</span>' : !c.open ? '<span class="cm-ok">resuelto</span>' : '';
+  const pasaje = c.same === 0 ? '<span class="cm-ok">ya cambiaste ese pasaje</span>' : c.same ? `<span>${c.same === 1 ? 'el pasaje sigue igual' : 'el pasaje casi no ha cambiado'}</span>` : '';
+  const sube = c.mano && lnPend('comentarios').some(o => o.id === c.id);
+  return `<article class="cm${c.falta ? '' : ' ya'}${i === CM.sel ? ' sel' : ''}"${i == null ? '' : ` data-cm-i="${i}"`} data-cm="${escapeHtml(c.id)}">
+    ${c.q ? `<blockquote>${m(c.q.length > 320 ? c.q.slice(0, 320) + '…' : c.q)}</blockquote>` : ''}<p>${c.who ? '' : '<i>Preguntaste:</i> '}${m(c.t)}</p>
+    ${(c.re || []).map(r => `<p class="cm-re"><b>${quien(r.who)}</b> ${m(r.t)}</p>`).join('')}
+    <div class="ln-pie">${c.who ? `<button type="button" class="cm-quien" data-cm-quien="${escapeHtml(c.who)}">${m(c.who)}</button>` : ''}<span>${escapeHtml(pzFecha(c.at.slice(0, 10)))}</span>${pasaje}${estado}${sube ? `<span class="ln-sube" title="${escapeHtml(LN.aviso)}">${LN.aviso ? 'sin subir, guardado aquí' : 'subiendo'}</span>` : ''}
+      <span class="ln-ac">${c.mano ? `<button type="button" data-cm-ac="hecho">${c.hecho ? 'no está hecho' : 'hecho'}</button><button type="button" data-cm-ac="cambiar">cambiar</button><button type="button" data-cm-ac="quitar">quitar</button>`
+      : url ? `<a href="${url}?disco=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">verlo en el Doc ↗</a>` : ''}</span></div></article>`;
+}
+const cmVuelta = p => CM.quitado && (!p || p.docs.includes(CM.quitado.de)) ? '<div class="ln-quit">Comentario quitado. <button type="button" data-cm-ac="devolver">Devolverlo</button></div>' : '';
+
+/* ── en la página de una pieza: lo que dijeron de ella, y el sitio para anotar lo que no llegó por Google ── */
+function cmDeEsta(p) {
+  const L = cmTodos().filter(c => c.p === p.id), falta = L.filter(c => c.falta), ya = L.filter(c => !c.falta);
+  return cmVuelta(p) + (L.length ? falta.map(c => cmFila(c)).join('') + (falta.length && ya.length ? '<span class="lbl cm-corte">Ya atendidos</span>' : '') + ya.map(c => cmFila(c)).join('')
+    : '<p class="pz-nota">Nadie ha comentado esta pieza todavía.</p>');
+}
+function cmDePieza(caja, p) {
+  const b = cmBorr(), mio = p.docs.includes(b.de) ? b : {}, gente = cmGente(cmTodos());
+  caja.innerHTML = `<div class="cm-hoja"><form class="cm-pon"><textarea id="cm-t" rows="2" placeholder="Algo que te dijeron de esta pieza en clase, por correo o en papel" aria-label="Lo que te dijeron" spellcheck="false">${escapeHtml(mio.t || '')}</textarea>
+    <div><input id="cm-q" list="cm-gente" placeholder="Quién" aria-label="Quién lo dijo" autocomplete="off" value="${escapeHtml(mio.quien || '')}"><datalist id="cm-gente">${gente.map(g => `<option value="${escapeHtml(g.w)}">`).join('')}</datalist>
+    <button type="submit" class="btn pri">${mio.id ? 'Guardar el cambio' : 'Anotar'} <kbd>⌘↵</kbd></button>${mio.id ? '<button type="button" class="btn" id="cm-deja">Dejarlo como estaba</button>' : ''}</div></form><div id="cm-pieza">${cmDeEsta(p)}</div></div>`;
+  const f = caja.querySelector('form'), t = f.querySelector('#cm-t'), q = f.querySelector('#cm-q');
+  const alto = () => { t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight) + 'px'; }; alto();
+  const borra = () => { localStorage.removeItem(CM_BORR); cmDePieza(caja, p); };
+  const manda = () => {
+    const txt = t.value.replace(/\r/g, '').replace(/[ \t]+$/gm, '').trim(), w = cmRaya(q.value); if (!txt) { t.focus(); return; }
+    if (!w) { toast('falta quién lo dijo.'); q.focus(); return; }
+    const l = mio.id && cmDichos().find(x => x.id === mio.id);
+    if (l) cmGuarda({ ...l, t: txt, quien: w }); else cmNuevo(w, txt, p.id);
+    borra();
+  };
+  f.addEventListener('input', () => { alto(); if (t.value || q.value) localStorage.setItem(CM_BORR, JSON.stringify({ ...mio, de: p.id, t: t.value, quien: q.value })); else localStorage.removeItem(CM_BORR); });
+  f.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); manda(); } if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); } });
+  f.addEventListener('submit', e => { e.preventDefault(); manda(); });
+  f.querySelector('#cm-deja')?.addEventListener('click', borra);
+}
+
+/* ── la sala: todo lo que te han dicho ── */
+function renderComentarios(root) {
+  document.getElementById('current-view').textContent = 'Lo que te dijeron';
+  root.innerHTML = `${pzPestañas('comentarios')}<div class="ln-pon"><textarea id="cm-busca" rows="1" placeholder="Busca en lo que te dijeron" aria-label="Busca en los comentarios" spellcheck="false">${escapeHtml(CM.q)}</textarea></div><div id="cm-lista"></div><div id="cm-abajo"></div>`;
+  const c = document.getElementById('cm-busca');
+  c.addEventListener('input', () => { CM.q = c.value; CM.sel = -1; cmPinta(); });
+  c.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') e.preventDefault(); if (e.key === 'Escape') { e.preventDefault(); c.blur(); } });
+  document.getElementById('pkeys').innerHTML = '<kbd>k</kbd> baja · <kbd>j</kbd> sube · <kbd>↵</kbd> abrir la pieza · <kbd>n</kbd> buscar · <kbd>esc</kbd> a Hoy';
+  cmPinta();
+}
+function cmPinta() {
+  const caja = document.getElementById('cm-lista'); if (!caja) return;
+  const T = cmTodos(), clase = new Map(pzAll().map(p => [p.id, p.kind])), n = {};
+  T.forEach(c => { const k = clase.get(c.p); if (k) n[k] = (n[k] || 0) + 1; });
+  if (CM.clase && !n[CM.clase]) CM.clase = null;
+  const base = { clases: CM.clase && new Set([...clase].filter(([, k]) => k === CM.clase).map(([id]) => id)), q: CM.q, desde: new Date(Date.now() - 365 * 864e5).toISOString() };
+  if (CM.quien && !T.some(c => cmVoces(c).includes(CM.quien))) CM.quien = null;
+  const L = cmFiltra(T, { ...base, ver: CM.ver, quien: CM.quien }), falta = cmFiltra(T, { ver: 'falta', desde: base.desde }).length;
+  document.getElementById('view-meta').innerHTML = `<b>${fmtNum(T.length)}</b> ${T.length === 1 ? 'comentario' : 'comentarios'} · ${pzCuantos(cmGente(T).length, 'persona', 'personas')}`;
+  const chip = (at, k, t, c, on) => `<button type="button" class="pz-chip${on ? ' on' : ''}"${k === 'falta' ? ' title="del último año, abiertos y con el pasaje todavía igual"' : ''} data-cm-${at}="${k}">${t} <b>${c}</b></button>`;
+  const grupos = []; L.forEach(c => { let g = grupos.find(x => x.p === c.p); if (!g) grupos.push(g = { p: c.p, cs: [] }); g.cs.push(c); });
+  CM.items = grupos.flatMap(g => g.cs); CM.sel = Math.min(CM.sel, CM.items.length - 1); let i = 0;
+  caja.innerHTML = (T.length ? `<div class="pz-chips">${chip('ver', 'todos', 'Todos', T.length, CM.ver === 'todos' && !CM.clase)}${chip('ver', 'falta', 'Por atender', falta, CM.ver === 'falta')}${Object.keys(PZ_CLASE).filter(k => n[k]).map(k => chip('clase', k, escapeHtml(PZ_CLASE[k]), n[k], CM.clase === k)).join('')}${CM.quien ? `<button type="button" class="pz-chip on" data-cm-quien="">${escapeHtml(CM.quien)} <b>×</b></button>` : ''}</div>` : '') + cmVuelta()
+    + (L.length ? grupos.map(g => { const p = g.p && pzPorDoc(g.p);
+      return `<section class="cm-grupo"><h3>${p ? `<a data-pieza="${escapeHtml(p.id)}" data-modo-pieza="dice">${escapeHtml(p.title)}</a><span>${escapeHtml(PZ_UNA[p.kind] || p.kind)}</span>` : 'Una pieza que ya no está en el estante'}</h3>${g.cs.map(c => cmFila(c, i++, CM.q)).join('')}</section>`; }).join('')
+    : `<p class="pz-nota">${T.length ? 'Nada de lo que te han dicho coincide.' : corpus?.comentarios ? 'Nadie ha comentado tus Docs todavía. Desde la página de una pieza puedes anotar lo que te digan.' : 'Los comentarios de tus Google Docs llegan con el barrido de esta noche. Desde la página de una pieza ya puedes anotar los que te digan.'}</p>`);
+  const estrecho = matchMedia('(max-width:1060px)').matches, side = document.getElementById(estrecho ? 'cm-abajo' : 'side'), gente = cmGente(cmFiltra(T, { ...base, ver: CM.ver }));
+  side.innerHTML = `<div class="prev" style="--h:${PANO.hue('taller')};--hi:${PANO.ink('taller')}"><span class="lbl">Quién te ha leído</span>${gente.map(g => `<button type="button" class="cm-persona${g.w === CM.quien ? ' on' : ''}" data-cm-quien="${escapeHtml(g.w === CM.quien ? '' : g.w)}"><b>${escapeHtml(g.w)}</b><span>${pzCuantos(g.n, 'comentario', 'comentarios')}${g.piezas > 1 ? ` en ${g.piezas} piezas` : ''}</span><em>${escapeHtml(pzFecha(g.at.slice(0, 10)))}</em></button>`).join('') || '<p class="pz-nota">Nadie todavía.</p>'}</div>`;
+}
+function cmTecla(e) {
+  const k = e.key, paso = k === 'k' || k === 'ArrowDown' ? 1 : k === 'j' || k === 'ArrowUp' ? -1 : 0;
+  if (paso) { CM.sel = Math.max(0, Math.min(CM.items.length - 1, CM.sel + paso)); cmPinta(); document.querySelector('.cm.sel')?.scrollIntoView({ block: 'nearest' }); return true; }
+  if (k === 'n') { document.getElementById('cm-busca')?.focus(); return true; }
+  const c = CM.items[CM.sel];
+  if (k === 'Enter' && c?.p) { pzAbrir(c.p); pzModo('dice'); return true; }
+  return false;
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest?.(s); let el;
+  if ((el = q('[data-cm-ac]'))) { cmAccion(el.dataset.cmAc, el.closest('[data-cm]')?.dataset.cm); return; }
+  if ((el = q('[data-cm-quien]'))) { CM.quien = el.dataset.cmQuien || null; CM.sel = -1; if (view.mode === 'comentarios') { cmPinta(); return; } CM.ver = 'todos'; CM.clase = null; CM.q = ''; view = { mode: 'comentarios', drawer: null, slug: null, q: '' }; renderAll(); return; }
+  if ((el = q('[data-cm-ver]'))) { CM.ver = el.dataset.cmVer; if (CM.ver === 'todos') CM.clase = null; CM.sel = -1; cmPinta(); return; }
+  if ((el = q('[data-cm-clase]'))) { CM.clase = CM.clase === el.dataset.cmClase ? null : el.dataset.cmClase; CM.sel = -1; cmPinta(); return; }
+  if ((el = q('[data-comentarios]'))) { view = { mode: 'comentarios', drawer: null, slug: null, q: '' }; renderAll(); }
+});
+/* FIN LO QUE TE DIJERON */
 
 const CORPUS_STALE_MS = 30 * 60 * 1000;   // auto-refresh the bodega when the cache is older than 30 min
 async function initArchivo() {

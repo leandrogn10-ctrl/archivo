@@ -9,7 +9,9 @@ function load(src) {
   const ctx = {}; vm.createContext(ctx);
   const c = src.indexOf('/* LN:MOTOR'), d = src.indexOf('/* /LN:MOTOR */');
   if (c < b || d < c || src.indexOf('/* LN:MOTOR', c + 1) > 0) throw new Error('LN:MOTOR must appear exactly once, after PZ:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy};', ctx);
+  const e = src.indexOf('/* CM:MOTOR'), f = src.indexOf('/* /CM:MOTOR */');
+  if (e < d || f < e || src.indexOf('/* CM:MOTOR', e + 1) > 0) throw new Error('CM:MOTOR must appear exactly once, after LN:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -70,6 +72,22 @@ function run(api) {
   ok('common-words-find-nothing-alone', api.lnBuscar(J, 'the old lantern of a drowned lighthouse', 9).length === 0);
   const U = { 1: ['D'] }, T = [ln(1), ln(2), ln(3)], hoy = api.lnDeHoy(T, U, '2026-1-1');
   ok('todays-line-is-unused-and-steady', hoy && hoy.id !== '1' && Array.from({ length: 30 }, (_, i) => api.lnDeHoy(T, U, 'd' + i)).every(x => x.id !== '1') && api.lnDeHoy([...T].reverse(), U, '2026-1-1').id === hoy.id && api.lnDeHoy([ln(1)], U, 'z') === null);
+  // ── LO QUE TE DIJERON
+  const D = { id: '20260203T101112-ab12', at: '2026-02-03T10:11:12', quien: 'Bo \n de: X', de: 'D2', t: 'the arch is late\n\nhecho: 1\nde: nowhere' };
+  const d1 = api.cmLeer('comentarios/' + D.id + '.txt', api.cmArchivo(D), 's'), d2 = api.cmLeer('comentarios/x.txt', api.cmArchivo({ ...D, hecho: 1 }), 's');
+  ok('a-note-comes-back-verbatim', d1 && d1.t === D.t && d1.at === D.at && d1.de === 'D2' && d1.quien === 'Bo de: X' && !('como' in d1));
+  ok('done-is-read-from-the-header-only', d1 && !d1.hecho && d2.hecho === 1);
+  const PS = [{ id: 'P', docs: ['D1', 'D2'] }, { id: 'Q', docs: ['D3'] }], th = (id, at, o) => ({ id, at, who: 'Bo', t: 'say more about salt', open: 1, ...o });
+  const M = api.cmLista(PS, { D1: [th('a', '2026-01-01', { same: 1 }), th('b', '2026-01-02', { same: 0 }), th('c', '2026-01-03', { same: 2 }), th('d', '2026-01-04', { open: 0 }), th('e', '2026-01-05', { lost: 1 }), th('f', '2020-01-06')], D9: [th('z', '2026-01-07')] },
+    [{ id: 'm', at: '2026-01-08', quien: 'Cy', t: 'read it aloud', de: 'D2' }, { id: 'n', at: '2026-01-09', quien: 'Cy', t: 'x', de: 'GONE', hecho: 1 }]);
+  ok('a-comment-on-any-copy-is-the-pieces', M.find(c => c.id === 'm')?.p === 'P' && M.find(c => c.id === 'a')?.p === 'P');
+  ok('off-the-shelf-google-stays-out', !M.some(c => c.id === 'z'));
+  ok('a-note-is-never-lost-with-its-piece', M.some(c => c.id === 'n' && c.p === null));
+  ok('still-to-do', M.filter(c => c.falta).map(c => c.id).join('') === 'mcaf');
+  ok('old-ones-do-not-nag', api.cmFiltra(M, { ver: 'falta', desde: '2025-06-01' }).map(c => c.id).join('') === 'mca');
+  const R = api.cmLista(PS, { D3: [{ id: 'r', at: '2026-01-01', who: '', t: 'is it clear?', re: [{ who: 'Zoé', at: '2026-01-02', t: 'the lantern is not' }], open: 1 }] }, []);
+  ok('replies-are-searched-and-counted', api.cmFiltra(R, { ver: 'todos', q: 'LANTERN zoe' }).length === 1 && api.cmFiltra(R, { ver: 'todos', q: 'antern' }).length === 0 && api.cmGente(R)[0]?.w === 'Zoé' && api.cmFiltra(R, { ver: 'todos', quien: 'Zoé' }).length === 1);
+  ok('people-count-pieces', JSON.stringify(api.cmGente(M.filter(c => c.p)).map(g => [g.w, g.n, g.piezas])) === '[["Cy",1,1],["Bo",6,1]]');
   return bad;
 }
 const live = run(load(SRC));
@@ -81,7 +99,9 @@ const seams = {
   'keys-before-the-street': /pzTecla\(e\)\) \{ e\.preventDefault\(\); return; \}\n  if \(e\.key === 'ArrowLeft'/, 'esc-from-ficha-to-piece': /view\.mode === 'note' && view\.pieza\) \{ pzAbrir/,
   'pull-carries-the-lines': /corpus = \{ fetchedAt:[^}]*\blineas\b[^}]*\}/, 'failed-pull-keeps-the-lines': /el cuaderno no llegó completo[^\n]*return old \|\| \[\];/,
   'renders-notebook': /view\.mode === 'cuaderno'\) \{ renderCuaderno\(root\); return; \}/, 'unsent-lines-retried-on-open': /pzEnlace\(\); lnSube\(\);/,
-  'queue-written-before-sending': /function lnPon\(o\) \{ lnPendGuarda\([^\n]*saveCorpusCache\(\); lnSube\(\); \}/,
+  'renders-comments': /view\.mode === 'comentarios'\) \{ renderComentarios\(root\); return; \}/, 'pull-carries-the-comments': /corpus = \{ fetchedAt:[^}]*\bdichos, comentarios\b[^}]*\}/,
+  'failed-pull-keeps-the-comments': /los comentarios de tus Docs no llegaron[^\n]*return old;/, 'each-drawer-its-own-queue': /pend: 'archivo\.lineas\.pend'[^\n]*\n\s*comentarios: \{ pend: 'archivo\.dichos\.pend'/,
+  'queue-written-before-sending': /function lnPon\(o, dir = 'cuaderno'\) \{ lnPendGuarda\([^\n]*saveCorpusCache\(\); lnSube\(\); \}/,
   'a-draft-cut-short-is-fetched-whole': /for \(const p of faltan\) if \(typeof tengo\[p\] !== 'string'\)[^\n]*\n\s*try \{ tengo\[p\] = await pzCrudo\(p\);/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
@@ -108,6 +128,14 @@ const plant = [
   ['few-words-must-all-be-there', "k === toks.length", "k > 0"],
   ['a-half-remembered-line-is-found', "toks.length <= 3 ? k === toks.length : k >= 3 && s / total >= .5", "k === toks.length"],
   ['common-words-find-nothing-alone', "k >= 3 && s / total >= .5", "k >= 2"],
+  ['a-note-comes-back-verbatim', "quien: ${cmRaya(l.quien)}", "quien: ${l.quien}"],
+  ['done-is-read-from-the-header-only', "/^hecho: 1$/m.test(m[1])", "/^hecho: 1$/m.test(raw)"],
+  ['a-comment-on-any-copy-is-the-pieces', "p.docs.map(d => [d, p.id])", "[[p.id, p.id], [p.docs[0], p.id]]"],
+  ['off-the-shelf-google-stays-out', "if (de.has(doc)) for (const c of cs)", "for (const c of cs)"],
+  ['still-to-do', "!!c.open && !c.lost && c.same !== 0", "!!c.open && !c.lost && c.same !== 0 && c.same !== 2"],
+  ['old-ones-do-not-nag', "(c.falta && c.at >= desde)", "c.falta"],
+  ['replies-are-searched-and-counted', "[c.who, ...(c.re || []).map(r => r.who)]", "[c.who]"],
+  ['people-count-pieces', "x.ps.add(c.p)", "x.ps.add(c.id)"],
   ['todays-line-is-unused-and-steady', "lineas.filter(l => !(usos[l.id] || []).length).sort(", "lineas.slice().sort("],
 ];
 let red = 0;

@@ -104,6 +104,12 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   (IndexedDB) and then only the new ones. «Ya está en…» is computed by the night's `taller.py` (`uses`), so it is a day late.
   No model ever reads or edits a line. The city writes the same format («…, línea» in its quick capture, phone included):
   a change to `lnLeer`/`lnArchivo` must be made in `_lineFile` there too. Pinned in `test-taller.js` (`LN:MOTOR`).
+- **Lo que te dijeron** (`/* LO QUE TE DIJERON`, mode `comentarios`, and the third way to read a piece, key `m`) — other people's
+  comments on his writing. Two sources: `comentarios.json` (his Google Docs' margins, written at night by `taller.py`, read-only
+  here) and `comentarios/<id>.txt` (what he was told in class, by email or on paper, noted on the piece's page). The notes travel
+  through El Cuaderno's queue: `LN_CAJON` gives each drawer its own localStorage key, on purpose, so an old tab never uploads a
+  comment as a line. «Por atender» = open, passage not changed, and from the last year; older ones are never hidden, only not
+  counted. No model reads, sums up or scores any of it. Pinned in `test-taller.js` (`CM:MOTOR`), on invented text.
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the
