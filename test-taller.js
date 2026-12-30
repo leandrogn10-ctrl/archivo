@@ -17,7 +17,9 @@ function load(src) {
   if (i < h || j < i || src.indexOf('/* OD:MOTOR', i + 1) > 0) throw new Error('OD:MOTOR must appear exactly once, after CP:MOTOR');
   const k = src.indexOf('/* QP:MOTOR'), l = src.indexOf('/* /QP:MOTOR */');
   if (k < j || l < k || src.indexOf('/* QP:MOTOR', k + 1) > 0) throw new Error('QP:MOTOR must appear exactly once, after OD:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + src.slice(k, l) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces,qpTopes,qpElige,qpCuenta,qpLargo,qpPartes,qpVa,qpCuerpo,qpCosas,qpArchivo,qpLeer,qpPasa};', ctx);
+  const m = src.indexOf('/* RP:MOTOR'), n = src.indexOf('/* /RP:MOTOR */');
+  if (m < l || n < m || src.indexOf('/* RP:MOTOR', m + 1) > 0) throw new Error('RP:MOTOR must appear exactly once, after QP:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + src.slice(k, l) + src.slice(m, n) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces,qpTopes,qpElige,qpCuenta,qpLargo,qpPartes,qpVa,qpCuerpo,qpCosas,qpArchivo,qpLeer,qpPasa,rpRaiz,rpVale,rpCuenta,rpRepite,rpTodas,rpUnicos,rpTrozos,rpPedazo};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -175,6 +177,23 @@ function run(api) {
   ok('an-assignment-comes-back-whole', cb && cb.t === cg && cb.de === 'D1' && String(cb.hechas) === '1,3' && cb.cual === 2 && api.qpLeer('consignas/x.txt', api.qpArchivo({ ...con, hechas: [], cual: 0 }), 's').hechas === undefined);
   ok('one-line-per-thing-asked', JSON.stringify(api.qpCosas(cg)) === '["About 800 words.","Cite two papers","Attach the pledge","Due May 4."]' && api.qpCosas(parr(20, 'Oar') + ' ' + parr(20, 'Mud')).length === 2);
   ok('ticks-follow-their-line', api.qpPasa(cg, [1, 3], 'New first line\n' + cg.replace('- Cite two papers\n', '')).join() === '3');
+  // ── LO QUE REPITES
+  const raices = t => new Set(t.split(' ').map(api.rpRaiz)).size;
+  ok('one-word-in-its-shapes', ['lantern lanterns', 'float floats floated floating', 'carry carries carried carrying', 'stop stopping', 'dance dances dancing', 'wish wishes', 'noche noches'].every(t => raices(t) === 1));
+  ok('look-alikes-stay-apart', ['star stare', 'win wine', 'car care', 'sing string', 'red read'].every(t => raices(t) === 2) && api.rpRaiz('red') === 'red' && api.rpRaiz('glass') === 'glass');
+  ok('small-words-do-not-count', ['the', 'I’ll', 'don’t', 'was', 'through', 'porque', '12'].every(w => !api.rpVale(w)) && ['salt', 'noche', 'moon’s'].every(api.rpVale));
+  const pz = (id, ...L) => ({ id, R: L.map(t => ({ t })) }), cta = o => ({ ...o, C: api.rpCuenta(o.R) });
+  const yo = pz('yo', 'The lantern floats on salt', 'salt and a kettle and salt', 'one harbor, one kettle'), O3 = [pz('a', 'lanterns at noon'), pz('b', 'A lantern, a harbor'), pz('c', 'my lantern lantern lantern', 'harbor of tin')].map(cta);
+  const rep = api.rpRepite(api.rpCuenta(yo.R), O3);
+  ok('three-others-or-three-here', JSON.stringify(rep.map(x => [x.k, x.n, x.en.length])) === '[["lantern",1,3],["salt",3,0]]');
+  ok('his-on-purpose-stay-quiet', api.rpRepite(api.rpCuenta(yo.R), O3, new Set(['lantern'])).map(x => x.k).join() === 'salt');
+  ok('pieces-counted-not-times', JSON.stringify(api.rpTodas([cta(yo), ...O3], 3).map(x => [x.w, x.en])) === '[["lantern",4],["harbor",3]]');
+  const libro = pz('libro', 'The lantern floats on salt', 'tin roofs at the lantern gate', 'a page of its own kettle', 'a page of its own kettle', 'salt'), corto = pz('corto', 'tin roofs at the lantern gate'), UN = api.rpUnicos(yo.R, [libro, corto]);
+  ok('a-copy-is-not-a-return', UN.map(o => o.id + o.R.length).join() === 'corto1,libro3' && !api.rpCuenta(UN[1].R).has('lantern'));
+  const linea = '  —Salt, the “moon’s” salt; ¿noche? 3 …';
+  ok('no-letter-lost', api.rpTrozos(linea).map(x => x[0]).join('') === linea && api.rpTrozos(linea).filter(x => x[1] === 'salt').length === 2);
+  const larga = 'river '.repeat(60) + 'the kettle sang ' + 'river '.repeat(60), pd = api.rpPedazo(larga, 'kettl');
+  ok('a-long-line-keeps-its-word', /kettle/.test(pd) && pd.length < 170 && api.rpPedazo('a short kettle', 'kettl') === 'a short kettle');
   return bad;
 }
 const live = run(load(SRC));
@@ -200,6 +219,9 @@ const seams = {
   'what-they-ask-is-a-way-to-read-a-piece': /if \(PZ\.modo === 'pide'\) \{ await qpDePieza\(caja, p, vs, vivo\); return; \}/, 'an-assignment-travels-the-same-queue': /consignas: \{ pend: 'archivo\.consignas\.pend', en: 'consignas'/,
   'assignments-are-pulled': /lnPull\(repo, branch, tree\.tree \|\| \[\], corpus\?\.consignas, 'consignas'\)/, 'assignments-are-kept': /comentarios, carpetas, consignas \};/,
   'an-upload-never-repaints-what-he-is-typing': /function qpSube\(\) \{[^\n]*!document\.getElementById\('qp-pon'\)\) qpConsigna\(p\); \}/,
+  'repeats-is-a-way-to-read-a-piece': /if \(PZ\.modo === 'repite'\) \{ await rpDePieza\(caja, p, vs, vivo\); return; \}/, 'repeats-only-in-poems-and-stories': /RP_CREA = new Set\(\['poema', 'cuento'\]\)/,
+  'repeats-chip-gated': /vs\.length && RP_CREA\.has\(p\.kind\) \? modo\('repite'/, 'repeats-key-gated': /k === 'r' && vs\.length && RP_CREA\.has\(p\.kind\)/, 'copies-dropped-before-counting': /RP\.O = rpUnicos\(R, O\)\.map\(o => \(\{ \.\.\.o, C: rpCuenta\(o\.R\) \}\)\)/,
+  'missing-pieces-are-said': /piezas no llegaron, así que no están/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));
@@ -276,6 +298,16 @@ const plant = [
   ['an-assignment-comes-back-whole', "`\\nhechas: ${l.hechas.join(',')}`", "''"],
   ['one-line-per-thing-asked', "qpCuenta(l) > 24 ?", "false ?"],
   ['ticks-follow-their-line', "H.has(lnClave(c)) ? i : -1", "(hechas || []).includes(i) ? i : -1"],
+  ['one-word-in-its-shapes', "else if (/i$/.test(r)) r = r.slice(0, -1) + 'y';", ""],
+  ['look-alikes-stay-apart', "return w.length > 5 ? w.replace(/e$/, '') : w;", "return w.replace(/e$/, '');"],
+  ['small-words-do-not-count', "&& !RP_VACIAS.has(s.replace(/['’]/g, ''))", ""],
+  ['three-others-or-three-here', "en.length >= 3 || o.n >= 3", "en.length >= 3 || o.n >= 2"],
+  ['three-others-or-three-here', "en.length >= 3 || o.n >= 3", "en.length >= 2 || o.n >= 3"],
+  ['his-on-purpose-stay-quiet', "if (deja && deja.has(k)) continue;", ""],
+  ['pieces-counted-not-times', "x.en++;", "x.en += o.n;"],
+  ['a-copy-is-not-a-return', "if (visto.has(k)) return false;", ""],
+  ['no-letter-lost', "if (a < t.length) out.push([t.slice(a), null]);", ""],
+  ['a-long-line-keeps-its-word', "if (r === k) { i = n; break; }", ""],
 ];
 let red = 0;
 for (const [name, ...pares] of plant) {

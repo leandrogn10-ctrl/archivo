@@ -135,6 +135,13 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   shown and never judged. The whole paper is never «over» when only its heading, notes and sources put it there. Known limits: an
   assignment has to wait for the piece, which reaches the shelf the night after the Doc is made; Canvas prompts are not fetched.
   Pinned in `test-taller.js` (`QP:MOTOR`).
+- **Lo que repites** (`/* LO QUE REPITES`, `PZ.modo` `repite`, key `r`, poems and stories only) — the words of this piece that already
+  sit in three or more of the others, or three times here, and the lines where. It is a count and never a reproach: a word he says is on
+  purpose goes quiet everywhere (`archivo.repite.deja`, per browser). Measured 30-dic: a handful of words come back in over a third of his
+  poems and stories, while in his papers what repeats is the topic, so papers do not get it. A poem inside a compilation is not a return
+  (`rpUnicos` drops lines already seen); pieces are counted, not times, so a refrain does not win. Only each piece's latest version is
+  read. `rpRaiz` groups by spelling (star/stare apart, die/died not joined): what is shown is always his own word. Pinned in
+  `test-taller.js` (`RP:MOTOR`).
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the
