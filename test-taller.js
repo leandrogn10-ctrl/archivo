@@ -13,7 +13,9 @@ function load(src) {
   if (e < d || f < e || src.indexOf('/* CM:MOTOR', e + 1) > 0) throw new Error('CM:MOTOR must appear exactly once, after LN:MOTOR');
   const g = src.indexOf('/* CP:MOTOR'), h = src.indexOf('/* /CP:MOTOR */');
   if (g < f || h < g || src.indexOf('/* CP:MOTOR', g + 1) > 0) throw new Error('CP:MOTOR must appear exactly once, after CM:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta};', ctx);
+  const i = src.indexOf('/* OD:MOTOR'), j = src.indexOf('/* /OD:MOTOR */');
+  if (i < h || j < i || src.indexOf('/* OD:MOTOR', i + 1) > 0) throw new Error('OD:MOTOR must appear exactly once, after CP:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -122,6 +124,30 @@ function run(api) {
   ok('an-open-folder-follows-the-piece', api.cpVersion({ v: '' }, '', V).p === 'm' && api.cpVersion({ v: 'o' }, '', V).p === 'm');
   ok('a-sent-folder-stays-as-sent', api.cpVersion({ v: 'o' }, '2026-04-06', V).p === 'o' && api.cpVersion({ v: 'gone' }, '2026-04-06', V).p === 'gone');
   ok('the-count-says-how-many-over', api.cpCuenta(1, 0) === '1 página' && api.cpCuenta(6, 6) === '6 de 6 páginas' && api.cpCuenta(7, 6) === '7 de 6 páginas, te sobra 1' && api.cpCuenta(9, 6).endsWith('te sobran 3'));
+  // ── ESCUCHAR
+  const oye = t => api.odCorta(t).map(([a, b]) => t.slice(a, b)), T1 = 'Dr. Vell counted the U.S. bridges, e.g. nine. "Who paid?" she asked. In salt.[^2] ¿Y la sal? It cost 3.5 candles... Nobody knew.';
+  ok('sentences-cut-where-they-end', JSON.stringify(oye(T1)) === JSON.stringify(['Dr. Vell counted the U.S. bridges, e.g. nine.', '"Who paid?" she asked.', 'In salt.[^2]', '¿Y la sal?', 'It cost 3.5 candles...', 'Nobody knew.']));
+  const V1 = api.odFrases(P1, true, false), V2 = api.odFrases(P1, true, true), rehace = (F, R) => R.map((r, i) => F.flatMap(f => f.partes.filter(p => p.r === i).map(p => f.t.slice(p.en, p.en + p.b - p.a))).join(' ') === r.t).every(Boolean);
+  ok('one-verse-one-phrase', V1.length === 4 && V1.map(f => +f.corte).join('') === '0010');
+  ok('run-on-joins-the-stanza-only', V2.length === 2 && V2.every(f => f.partes.length === 2) && V2[1].corte);
+  ok('every-word-is-read-and-located', rehace(V1, P1) && rehace(V2, P1) && rehace(api.odFrases(R1, false, false), R1));
+  ok('the-voice-keeps-its-place', (t => api.odVoz(t).length === t.length && !/http|\^|2/.test(api.odVoz(t)) && api.odVoz(t).indexOf('salt') === t.indexOf('salt'))('Paid[^2] in https://a.b/c *salt*'));
+  ok('ornaments-are-not-read', api.odFrases([{ t: '* * *', corte: false }, { t: 'salt', corte: true }], false, false).map(f => +f.muda).join('') === '10');
+  const MX = api.odFrases([{ t: 'The river kept its word and the salt was on the table.', corte: false }, { t: 'Mi abuela decía que la sal no se presta.', corte: true }, { t: 'Naranjas.', corte: true }, { t: 'And it was so for all of us.', corte: true }], false, false);
+  ok('each-language-gets-its-voice', MX.map(f => +f.es).join('') === '0100');
+  const una = 'one word on every single line because an old export broke it'.split(' ').map((t, i) => ({ t, corte: i > 0 })), Jn = api.odJunta([{ t: 'Two words', corte: false }, ...una, { t: 'The end.', corte: true }]);
+  ok('one-word-lines-become-a-paragraph', Jn.length === 3 && Jn[1].t === una.map(r => r.t).join(' ') && api.odJunta(P1).length === 4 && api.odJunta(una.slice(0, 5)).length === 5);
+  const mk = (id, q) => ({ id, q }), D1 = api.odDonde(V1, [mk('a', V1[1].t), mk('b', 'a line he already rewrote')]), D2 = api.odDonde(V2, [mk('a', V1[1].t), mk('c', V2[0].t)]);
+  ok('a-mark-finds-its-line', JSON.stringify([D1.get('a'), D1.get('b')]) === '[["1.0"],[]]');
+  ok('a-marked-verse-stays-one-verse', JSON.stringify([D2.get('a'), D2.get('c')]) === '[["0.1"],["0.0","0.1"]]' && !api.odEntera(D2.get('a'), V2, 0) && api.odEntera(D2.get('c'), V2, 0) && !api.odEntera(undefined, V2, 0));
+  const vz = (name, lang, localService, voiceURI = name) => ({ name, lang, localService, voiceURI }), VV = [vz('Google US English', 'en-US', false), vz('Albert', 'en-US', true), vz('Karen', 'en-AU', true), vz('Samantha', 'en-US', true), vz('Ava (Premium)', 'en-US', true), vz('Paulina', 'es-MX', true)], quien = (...a) => api.odVoces(VV, ...a).map(v => v.name).join();
+  ok('no-voice-that-leaves-the-device', !/Google/.test(quien(false)) && quien(false, 'Google US English').startsWith('Ava'));
+  ok('best-voice-first-and-his-choice-wins', quien(false) === 'Ava (Premium),Samantha,Karen' && quien(false, 'Karen').startsWith('Karen') && quien(true) === 'Paulina');
+  ok('length-follows-the-speed', Math.abs(api.odSegundos(V1, 1) / api.odSegundos(V1, 2) - 1.8) < .15);
+  const mo = { id: '20260405T060708-ab12', at: '2026-04-05T06:07:08', t: 'too long', quien: 'Tú, al oído', de: 'D1', q: 'and nobody comes\nto the door', oido: 1 }, mb = api.cmLeer('comentarios/' + mo.id + '.txt', api.cmArchivo(mo), 's');
+  ok('a-mark-comes-back-whole', mb && mb.q === 'and nobody comes to the door' && mb.oido === 1 && mb.t === 'too long' && mb.de === 'D1' && !mb.hecho);
+  const ml = api.cmLista([{ id: 'P', docs: ['D1'] }], {}, [mb, { ...mb, id: 'z', oido: 0, quien: 'Ana', q: '' }]);
+  ok('a-mark-is-something-to-attend-not-a-reader', ml.every(c => c.falta) && ml.some(c => c.q === mb.q) && api.cmGente(ml).map(g => g.w).join() === 'Ana');
   return bad;
 }
 const live = run(load(SRC));
@@ -140,6 +166,10 @@ const seams = {
   'renders-folders': /view\.mode === 'carpetas'\) \{ renderCarpetas\(root\); return; \}\n\s*if \(view\.mode === 'carpeta'\) \{ renderCarpeta\(root\); return; \}/, 'pull-carries-the-folders': /corpus = \{ fetchedAt:[^}]*\bcarpetas\b[^}]*\}/,
   'folders-have-their-own-queue': /carpetas: \{ pend: 'archivo\.carpetas\.pend'/, 'a-folder-is-kept-here-before-it-is-sent': /function cpGuarda\(c\) \{[^}]*\n\s*lnPendGuarda\(/,
   'screen-and-word-share-one-sheet': /CP\.hoja = hoja; cpMide\(\);[\s\S]*cpZip\(cpDocx\(CP\.hoja, c\.forma\)\)/,
+  'listening-is-a-way-to-read-a-piece': /if \(PZ\.modo === 'oido'\) \{ await odDePieza\(caja, p, vs, vivo\); return; \}/, 'its-keys-go-first': /if \(PZ\.modo === 'oido' && odTecla\(k\)\) return true;\n[^\n]*\n\s*if \(\(k === 'ArrowLeft'/,
+  'it-goes-quiet-when-he-leaves': /u\.onboundary = e => \{ if \(!vivo\(\)\) return; if \(!odPieza\(\)\) \{ odPara\(\); return; \}/, 'another-tab-of-the-piece-silences-it': /if \(PZ\.modo !== 'oido' && OD\.suena\) odPara\(\);/,
+  'a-voiceless-browser-does-not-race-through': /performance\.now\(\) - t0 < 150\) \{ odPara\(\);[\s\S]*t0 = performance\.now\(\); speechSynthesis\.speak\(u\)/, 'only-listed-voices-speak': /const v = odHay\(f\.es\)\[0\]; if \(!v\)/,
+  'a-mark-is-kept-here-before-it-is-sent': /function odGuarda\(l, quita\) \{[^}]*\n\s*lnPendGuarda\(/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));
@@ -188,6 +218,20 @@ const plant = [
   ['a-sent-folder-stays-as-sent', "if (enviada && item.v)", "if (false)"],
   ['an-open-folder-follows-the-piece', "if (enviada && item.v)", "if (item.v)"],
   ['the-count-says-how-many-over', "n - tope === 1 ? 'te sobra 1'", "false ? 'te sobra 1'"],
+  ['sentences-cut-where-they-end', "(OD_ABR.test(antes) || /^\\d+$/.test(antes))", "false"],
+  ['one-verse-one-phrase', "verso && !corrido ? [[0, t.length]] : odCorta(t)", "[[0, 9], [9, t.length]]"],
+  ['run-on-joins-the-stanza-only', "verso && corrido && g && !r.corte", "verso && corrido && g"],
+  ['every-word-is-read-and-located', "en: Math.max(a, p.a) - a", "en: 0"],
+  ['the-voice-keeps-its-place', "m => ' '.repeat(m.length)", "''"],
+  ['ornaments-are-not-read', "muda: !/[\\p{L}\\p{N}]/u.test(odVoz(s))", "muda: false"],
+  ['each-language-gets-its-voice', "Math.abs(gi) > 1 ? gi : pieza", "Math.abs(gi) > 1 ? gi : 1"],
+  ['one-word-lines-become-a-paragraph', "if (j - i >= 8)", "if (j - i >= 99)"],
+  ['a-mark-finds-its-line', "q.every((w, k) => W[i + k][0] === w)", "q.some((w, k) => W[i + k][0] === w)"],
+  ['a-marked-verse-stays-one-verse', "[w, i + '.' + k]", "[w, i + '.0']"],
+  ['no-voice-that-leaves-the-device', "v.localService && new RegExp", "new RegExp"],
+  ['best-voice-first-and-his-choice-wins', "(v.name === elegida ? 9 : 0)", "0"],
+  ['a-mark-comes-back-whole', "${l.oido ? '\\noido: 1' : ''}", ""],
+  ['a-mark-is-something-to-attend-not-a-reader', "if (!c.oido) for (const w of cmVoces(c))", "for (const w of cmVoces(c))"],
 ];
 let red = 0;
 for (const [name, ...pares] of plant) {

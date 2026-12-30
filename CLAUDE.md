@@ -117,6 +117,15 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   the file he gets: 54 of 54 agreed with LibreOffice on 30-dic (22 real pieces in two formats, ten mixed folders). No print-to-PDF on purpose: Chrome can add
   the page's address to every sheet; Google Docs stays the editor and makes the PDF. Lost, and said on the page: centring, images,
   extra blank lines (Google's markdown does not carry them). Pinned in `test-taller.js` (`CP:MOTOR`).
+- **Escuchar** (`/* ESCUCHAR`, the fourth way to read a piece: `PZ.modo` `oido`, key `e`) — the piece read aloud phrase by phrase, and
+  one key (`x`) for what sounds wrong. A mark is one of HIS comments (`comentarios/<id>.txt` with `pasaje` and `oido: 1`): it waits under
+  «Por atender», and it is never counted as a reader. Only voices with `localService`: Chrome's «Google» voices send the text to
+  Google, and there are poems here. A verse is a phrase; «De corrido» joins the stanza, to hear the line breaks against the sentence.
+  The text is the newest whole version, or one he pastes (never saved). Meant to keep reading while he fixes the Doc in
+  another tab (not proven: the test tab never went hidden). The
+  Browser pane has no voice (each phrase «ends» in 0 ms), so check the voice itself in real Chrome with `volume = 0`. Rejected on
+  30-dic after measuring on his writing: automatic warnings. Doubled words were mostly correct English or on purpose, and a number «without a source» often had it one sentence away.
+  Pinned in `test-taller.js` (`OD:MOTOR`).
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the

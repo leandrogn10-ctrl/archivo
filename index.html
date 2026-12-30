@@ -1126,6 +1126,43 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
 .cp-flujo p.raya{border-bottom:1px solid #888}
 .cp-fin{display:block;height:0}
 @media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr);gap:18px;padding:4px 2px 24px}.cp-mueve button{width:38px;height:38px}}
+/* ── ESCUCHAR ── la frase que suena se ilumina y lo demás se aparta; lo marcado lleva el sello debajo */
+.od-barra{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;margin-bottom:16px;background:var(--bg);box-shadow:0 -20px 0 var(--bg);border-bottom:1px solid var(--lamp-hair)}
+.od-barra .btn{width:auto;margin:0}
+.od-barra [data-od="suena"]{min-width:132px;justify-content:center}
+.od-paso{display:flex;gap:2px}
+.od-paso button{width:36px;height:36px;border-radius:5px;color:var(--ink-2);font-size:16px;cursor:pointer}
+.od-paso button:hover{background:var(--s2);color:var(--ink)}
+.od-x.on{color:var(--sello-ink);border-color:var(--sello)}
+#od-va{font-size:var(--t2);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.od-voz{display:flex;gap:8px;margin-left:auto}
+.od-voz select{background:var(--s1);border:1px solid var(--hair);border-radius:5px;color:var(--ink-2);font-family:var(--ui);font-size:13.5px;padding:6px 8px;outline:0;max-width:150px;min-width:0}
+.od-voz select:focus-visible{border-color:var(--brass)}
+.od-hoja{display:grid;grid-template-columns:minmax(0,68ch) minmax(220px,320px);gap:44px;align-items:start}
+.od-que{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px}
+.od-link{font-size:var(--t2);color:var(--ink-3);padding:6px 0;cursor:pointer;text-align:left}
+.od-link:hover{color:var(--brass-2)}
+.pz-cuerpo .od-hoja.verso #od-texto p{margin:0;line-height:1.75}
+.pz-cuerpo .od-hoja.verso #od-texto p.corte{margin-top:22px}
+.pz-cuerpo #od-texto p{color:var(--ink-2);font-size:17px}
+#od-texto p.nota{opacity:.6}
+#od-texto [data-od-f]{cursor:pointer;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#od-texto [data-od-f]:hover{color:var(--ink)}
+#od-texto .va{color:var(--ink);background:color-mix(in srgb,var(--brass) 15%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 15%,transparent)}
+#od-texto .raro{text-decoration:underline wavy var(--sello);text-decoration-thickness:1.5px;text-underline-offset:5px}
+::highlight(od-palabra){background-color:var(--brass);color:#1a1208}
+.od-marcas{position:sticky;top:84px;max-height:calc(100dvh - 260px);overflow-y:auto}
+.od-m{padding:12px 0;border-bottom:1px solid var(--hair)}
+.od-q{display:block;width:100%;text-align:left;font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.od-q:hover{color:var(--brass-2)}
+.od-m.ya .od-q{color:var(--ink-3);cursor:default}
+.od-m input{width:100%;background:none;border:0;border-bottom:1px solid var(--hair);color:var(--ink);font-family:var(--ui);font-size:14px;padding:6px 0;outline:0}
+.od-m input:focus{border-color:var(--brass)}
+.od-m input::placeholder{color:var(--ink-3)}
+.od-m .ln-ac{justify-content:flex-end;margin-top:4px}
+@media(max-width:1060px){.od-hoja{grid-template-columns:minmax(0,1fr);gap:26px}.od-marcas{position:static;max-height:none}}
+@media(max-width:640px){.od-voz{margin-left:0;flex:1 1 170px}.od-voz select{flex:1}#od-va{white-space:nowrap}.pz-modo{flex-wrap:wrap}.od-barra{gap:8px}.od-paso button{width:40px;height:40px}}
+@media(hover:none){.od-barra kbd{display:none}.od-m input{font-size:16px}}
 /* ── LO QUE TE DIJERON ── el pasaje en serif, porque es suyo; el comentario en la letra de la interfaz, porque es de otro */
 .cm-grupo{margin:0 4px 26px}
 .cm-grupo h3{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-size:18px;font-weight:500;padding:16px 0 8px;border-bottom:1px solid var(--lamp-hair);margin:0}
@@ -6894,7 +6931,7 @@ function renderPieza(root) {
     <div class="pz-cab"><div class="pz-docs">${pzDocsHtml(p)}</div>
       ${p.course ? `<button type="button" class="btn" data-curso="${escapeHtml(p.course)}">Clase: ${escapeHtml(courseLabel(p.course))}</button>` : ''}</div>
     ${vs.length > 1 ? `<div class="pz-calle" role="group" aria-label="borradores">${pzCalle(vs, 86, true)}</div>` : ''}
-    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}</div>
+    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}${vs.length ? modo('oido', 'Escuchar') : ''}</div>
     <div id="pz-cuerpo" class="pz-cuerpo${p.kind === 'poema' ? ' verso' : ''}" aria-live="polite"><p class="pz-nota">trayendo el texto…</p></div>
     <div class="junction">
       ${lnDePieza(p)}
@@ -6905,8 +6942,7 @@ function renderPieza(root) {
   wireOpeners(root);
   root.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', e => pzElegir(+b.dataset.v, e.shiftKey)));
   root.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => pzModo(b.dataset.modo)));
-  document.getElementById('pkeys').innerHTML = [...(vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []), '<kbd>m</kbd> lo que te dijeron',
-    '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
+  pzTeclas(vs);
   const cal = root.querySelector('.pz-calle'); if (cal) cal.scrollLeft = cal.scrollWidth;
   pzPintar(p, vs);
 }
@@ -6917,12 +6953,17 @@ function pzElegir(i, derecha) {
   if (PZ.a != null && PZ.a < PZ.b) [PZ.a, PZ.b] = [PZ.b, PZ.a];
   PZ.modo = 'lado'; pzRefresca();
 }
+function pzTeclas(vs) {
+  const oye = PZ.modo === 'oido';
+  document.getElementById('pkeys').innerHTML = [...(oye ? ['<kbd>espacio</kbd> escuchar', '<kbd>x</kbd> suena raro', '<kbd>←</kbd> <kbd>→</kbd> otra frase'] : vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []),
+    '<kbd>m</kbd> lo que te dijeron', ...(vs.length ? [`<kbd>e</kbd> ${oye ? 'volver al texto' : 'escuchar'}`] : []), '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
+}
 function pzModo(m) { PZ.modo = m; pzRefresca(); }
 function pzRefresca() {   // sin repintar la vista entera: la lectura no salta arriba en cada flecha
   const p = pzPorDoc(view.pieza), vs = pzVersiones(p, pzIdx().docs);
-  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice'); });
+  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice' && PZ.modo !== 'oido'); });
   document.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === PZ.modo));
-  pzPintar(p, vs);
+  pzTeclas(vs); pzPintar(p, vs);
 }
 const pzMarca = (L, cls) => L.map(([t, c]) => c && t.trim() ? `<${cls}>${escapeHtml(t)}</${cls}>` : escapeHtml(t)).join('');
 function pzCabeza(p, v) {
@@ -6932,10 +6973,12 @@ function pzCabeza(p, v) {
 async function pzPintar(p, vs) {
   const mio = ++PZ.turno, caja = document.getElementById('pz-cuerpo'); if (!caja) return;
   const vivo = () => mio === PZ.turno && caja.isConnected;
-  caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice');
+  caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice' && PZ.modo !== 'oido');
+  if (PZ.modo !== 'oido' && OD.suena) odPara();
   if (PZ.modo === 'dice') { cmDePieza(caja, p); return; }
   if (!vs.length) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
   try {
+    if (PZ.modo === 'oido') { await odDePieza(caja, p, vs, vivo); return; }
     if (PZ.modo === 'cortes') {
       const T = await Promise.all(vs.map(v => pzTexto(v.p))); if (!vivo()) return;
       const u = Math.max(0, vs.findIndex(v => !v.part));   // contra una copia recortada, medio texto parecería cortado
@@ -6999,6 +7042,8 @@ function pzTecla(e) {
     return false;
   }
   const p = pzPorDoc(view.pieza), vs = p ? pzVersiones(p, pzIdx().docs) : [], alto = (folioScroller()?.clientHeight || 600) * .86;
+  if (PZ.modo === 'oido' && odTecla(k)) return true;
+  if (k === 'e' && vs.length) { pzModo(PZ.modo === 'oido' ? 'lado' : 'oido'); return true; }
   if ((k === 'ArrowLeft' || k === 'ArrowRight')) {
     if (vs.length < 2) return true;
     const i = (PZ.a == null ? PZ.b : PZ.a) + (k === 'ArrowLeft' ? 1 : -1);
@@ -7321,16 +7366,16 @@ document.addEventListener('click', e => {
    ══════════════════════════════════════════════════════════════════════ */
 /* CM:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con PZ:MOTOR y LN:MOTOR delante) */
 const cmRaya = s => String(s || '').replace(/\s+/g, ' ').trim();
-const cmArchivo = l => `---\ntype: comentario\nat: ${l.at}\nquien: ${cmRaya(l.quien)}\nde: ${l.de}${l.hecho ? '\nhecho: 1' : ''}\n---\n${l.t}\n`;
+const cmArchivo = l => `---\ntype: comentario\nat: ${l.at}\nquien: ${cmRaya(l.quien)}\nde: ${l.de}${l.q ? `\npasaje: ${cmRaya(l.q)}` : ''}${l.oido ? '\noido: 1' : ''}${l.hecho ? '\nhecho: 1' : ''}\n---\n${l.t}\n`;
 function cmLeer(path, raw, sha) {
   const l = lnLeer(path, raw, sha), de = /^de: (.+)$/m, m = /^---\n([\s\S]*?)\n---/.exec(raw.replace(/\r/g, '')); if (!l || !m) return null;
-  const { como, ...x } = l; return { ...x, quien: cmRaya(/^quien:(.*)$/m.exec(m[1])?.[1]), de: cmRaya(de.exec(m[1])?.[1]), ...(/^hecho: 1$/m.test(m[1]) ? { hecho: 1 } : {}) };
+  const { como, ...x } = l; return { ...x, quien: cmRaya(/^quien:(.*)$/m.exec(m[1])?.[1]), de: cmRaya(de.exec(m[1])?.[1]), ...(q => q && { q })(cmRaya(/^pasaje: (.+)$/m.exec(m[1])?.[1])), ...(/^oido: 1$/m.test(m[1]) ? { oido: 1 } : {}), ...(/^hecho: 1$/m.test(m[1]) ? { hecho: 1 } : {}) };
 }
 /* Todo junto, lo más nuevo primero. `falta` = queda algo por hacer: sigue abierto en Google y no ha cambiado el pasaje, o lo anotó y no lo marcó. */
 function cmLista(piezas, docs, dichos) {
   const de = new Map(piezas.flatMap(p => p.docs.map(d => [d, p.id]))), out = [];
   for (const [doc, cs] of Object.entries(docs || {})) if (de.has(doc)) for (const c of cs) out.push({ ...c, doc, p: de.get(doc), falta: !!c.open && !c.lost && c.same !== 0 });
-  for (const l of dichos || []) out.push({ id: l.id, at: l.at, who: l.quien, t: l.t, doc: l.de, p: de.get(l.de) || null, mano: 1, hecho: !!l.hecho, falta: !l.hecho });
+  for (const l of dichos || []) out.push({ id: l.id, at: l.at, who: l.quien, t: l.t, doc: l.de, p: de.get(l.de) || null, ...(l.q ? { q: l.q } : {}), ...(l.oido ? { oido: 1 } : {}), mano: 1, hecho: !!l.hecho, falta: !l.hecho });
   return out.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
 }
 const cmVoces = c => [...new Set([c.who, ...(c.re || []).map(r => r.who)].filter(Boolean))];
@@ -7341,7 +7386,7 @@ function cmFiltra(lista, { ver, clases, quien, q, desde }) {
 }
 function cmGente(lista) {   // quién lo ha leído: cuántas veces, en cuántas piezas, y la última
   const g = new Map();
-  for (const c of lista) for (const w of cmVoces(c)) { const x = g.get(w) || { w, n: 0, ps: new Set(), at: '' }; x.n++; x.ps.add(c.p); if (c.at > x.at) x.at = c.at; g.set(w, x); }
+  for (const c of lista) if (!c.oido) for (const w of cmVoces(c)) { const x = g.get(w) || { w, n: 0, ps: new Set(), at: '' }; x.n++; x.ps.add(c.p); if (c.at > x.at) x.at = c.at; g.set(w, x); }
   return [...g.values()].map(x => ({ w: x.w, n: x.n, piezas: x.ps.size, at: x.at })).sort((a, b) => b.at.localeCompare(a.at));
 }
 /* /CM:MOTOR */
@@ -7717,6 +7762,229 @@ document.addEventListener('click', e => {
   if ((el = q('[data-carpeta]'))) cpAbrir(el.dataset.carpeta);
 });
 /* FIN LAS CARPETAS */
+
+/* ══════════════════════════════════════════════════════════════════════
+   ESCUCHAR — la pieza leída en voz alta, frase por frase, y una tecla para marcar lo que suena raro.
+   Es otra manera de leer una pieza (modo `oido`, tecla `e`), no otro sitio. Lee el navegador con una voz INSTALADA EN EL APARATO:
+   las voces «Google» de Chrome mandan el texto a Google, y aquí hay poemas, así que ni se ofrecen. Una marca es un comentario suyo
+   (`comentarios/<id>.txt` con `pasaje` y `oido: 1`), por la misma cola: queda por atender en «Lo que te dijeron» hasta que la resuelve.
+   ══════════════════════════════════════════════════════════════════════ */
+/* OD:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con PZ, LN y CM delante) */
+const OD_RARO = 'suena raro', OD_QUIEN = 'Tú, al oído';
+const OD_ES = new Set('de la que el en y los se del las por un con una su para es al lo como más pero sus le ya este porque esta entre cuando muy sin sobre también hasta hay donde quien desde todo nos mi te mis tus yo fue era eso ella'.split(' '));
+const OD_EN = new Set('the of and to in is you that it was for on are as with his they at be this have from or had by not but what all were we when your can there an each which she how their if will my i her its who into than'.split(' '));
+function odIdioma(t) {   // > 0 español, < 0 inglés
+  let n = /[ñ¿¡]/i.test(t) ? 2 : 0; for (const w of t.toLowerCase().match(/[\p{L}]+/gu) || []) n += OD_ES.has(w) - OD_EN.has(w); return n;
+}
+/* lo que se dice en voz alta: sin notas al pie, direcciones ni adornos, y con el MISMO largo, porque la voz avisa por posición qué palabra va */
+const odVoz = t => t.replace(/\[\^?\w+\]|\(?https?:\/\/\S+|[¹²³⁰⁴-⁹]+|[*_#|~\\]+/g, m => ' '.repeat(m.length));
+const OD_ABR = /(?:^|[\s("“«\[])(?:[A-HJ-Z]|Dra?|Mrs?|Ms|Prof|St|Sra?|Jr|vs|Vol|Fig|et al|pp?|cf|(?:\p{L}\.)+\p{L})$/u;
+function odCorta(t) {   // → [[a, b]] una por oración
+  const out = []; let a = 0;
+  for (const m of t.matchAll(/[.!?…]+["”’»)\]*]*(?:\[\^?\w+\]|[¹²³⁰⁴-⁹])*\s+(?=["“«‘(\[¿¡*]*[\p{Lu}\p{N}])/gu)) {
+    const antes = t.slice(a, m.index); if (/^\.(?!\.)/.test(m[0]) && (OD_ABR.test(antes) || /^\d+$/.test(antes))) continue;
+    out.push([a, m.index + m[0].trimEnd().length]); a = m.index + m[0].length;
+  }
+  if (a < t.length) out.push([a, t.length]);
+  return out;
+}
+/* Unos Docs viejos salen de Google con UNA palabra por renglón: seguidas se vuelven el párrafo que eran, o la voz las lee como una lista. */
+function odJunta(R) {
+  const out = [], una = r => r && /^\S+$/.test(r.t);
+  for (let i = 0; i < R.length;) {
+    let j = i; while (una(R[j])) j++;
+    if (j - i >= 8) { out.push({ t: R.slice(i, j).map(r => r.t).join(' '), corte: R[i].corte }); i = j; } else out.push(R[i++]);
+  }
+  return out;
+}
+/* Los renglones de la pieza → frases. En un poema, un verso cada una; `corrido` junta la estrofa y corta por oraciones, para oír el encabalgamiento.
+   `partes` dice qué trozo de qué renglón es cada frase; `en`, dónde empieza ese trozo dentro de la frase. */
+function odFrases(R, verso, corrido) {
+  const G = [], out = [], pieza = R.reduce((n, r) => n + odIdioma(r.t), 0);
+  R.forEach((r, i) => { if (/^\[\^[^\]]+\]:/.test(r.t)) return; const g = G[G.length - 1]; if (verso && corrido && g && !r.corte) g.push(i); else G.push([i]); });
+  for (const g of G) {
+    let t = ''; const P = g.map(r => { if (t) t += ' '; const a = t.length; t += R[r].t; return { r, a, b: t.length }; });
+    const C = verso && !corrido ? [[0, t.length]] : odCorta(t), gi = odIdioma(t);
+    C.forEach(([a, b], k) => {
+      const s = t.slice(a, b), n = odIdioma(s), l = Math.abs(n) > 1 ? n : Math.abs(gi) > 1 ? gi : pieza;
+      out.push({ t: s, es: l > 0, muda: !/[\p{L}\p{N}]/u.test(odVoz(s)), corte: !k && R[g[0]].corte, fin: k === C.length - 1,
+        partes: P.filter(p => p.a < b && p.b > a).map(p => ({ r: p.r, a: Math.max(a, p.a) - p.a, b: Math.min(b, p.b) - p.a, en: Math.max(a, p.a) - a })) });
+    });
+  }
+  return out;
+}
+/* Dónde está cada marca en el texto de ahora: Map id → ['frase.parte']. Vacío = ese pasaje ya no está así. Por partes, para que un verso
+   marcado siga siendo ese verso cuando la estrofa se oye de corrido. */
+function odDonde(F, marcas) {
+  const W = F.flatMap((f, i) => f.partes.flatMap((p, k) => lnClave(f.t.slice(p.en, p.en + p.b - p.a)).split(' ').filter(Boolean).map(w => [w, i + '.' + k]))), out = new Map();
+  for (const m of marcas) {
+    const q = lnClave(m.q || '').split(' ').filter(Boolean), hay = new Set();
+    if (q.length) for (let i = 0; i + q.length <= W.length; i++) if (q.every((w, k) => W[i + k][0] === w)) for (let k = 0; k < q.length; k++) hay.add(W[i + k][1]);
+    out.set(m.id, [...hay]);
+  }
+  return out;
+}
+const odSegundos = (F, vel) => F.reduce((n, f) => n + (f.muda ? 0 : (f.t.match(/[\p{L}\p{N}’']+/gu) || []).length / (OD_PPM / 60) / vel + (f.corte ? .45 : .15)), 0);
+const OD_PPM = 175;
+/* Sólo voces que hablan dentro del aparato. Primero la que eligió; si no, la mejor instalada. Fuera las de broma de macOS. */
+const OD_BROMA = /^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester|Junior|Kathy|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
+function odVoces(V, es, elegida) {
+  const nota = v => (v.name === elegida ? 9 : 0) + (/premium/i.test(v.name + v.voiceURI) ? 4 : /enhanced|mejorada|siri/i.test(v.name + v.voiceURI) ? 3 : 0) + (/^(?:Samantha|Paulina)\b/.test(v.name) ? 1 : 0);
+  return V.filter(v => v.localService && new RegExp(es ? '^es' : '^en', 'i').test(v.lang) && !OD_BROMA.test(v.name)).map((v, i) => [nota(v), -i, v]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(x => x[2]);
+}
+const odEntera = (donde, F, i) => !!donde && !!F[i] && F[i].partes.every((_, k) => donde.includes(i + '.' + k));
+/* /OD:MOTOR */
+
+const OD_PREF = 'archivo.oido', OD_VEL = [.8, .9, 1, 1.15, 1.3, 1.5];
+const OD = { clave: '', F: [], R: [], i: 0, suena: false, turno: 0, u: null, luego: 0, perro: 0, sube: 0, corrido: false, pegado: null, pega: false, mano: 0, donde: new Map() };
+const odPref = () => { try { return JSON.parse(localStorage.getItem(OD_PREF) || 'null') || {}; } catch { return {}; } };
+const odVel = () => OD_VEL.includes(odPref().vel) ? odPref().vel : 1;
+const odPon = x => localStorage.setItem(OD_PREF, JSON.stringify({ ...odPref(), ...x }));
+const odHay = es => 'speechSynthesis' in window ? odVoces(speechSynthesis.getVoices(), es, odPref()[es ? 'es' : 'en']) : [];
+const odMarcas = p => cmDichos().filter(l => l.oido && !l.hecho && p.docs.includes(l.de));
+const odPieza = () => view.mode === 'pieza' && PZ.modo === 'oido' ? pzPorDoc(view.pieza) : null;
+
+/* ── la voz ── */
+function odPara() {
+  OD.turno++; clearTimeout(OD.luego); clearTimeout(OD.perro); OD.suena = false; OD.u = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  odPalabra(null); odSenala();
+}
+function odDi(i) {
+  while (i < OD.F.length && OD.F[i].muda) i++;
+  const f = OD.F[i]; if (!f) { odPara(); OD.i = 0; odSenala(); return; }
+  const v = odHay(f.es)[0]; if (!v) { odPara(); toast(`este aparato no tiene una voz ${f.es ? 'en español' : 'en inglés'} instalada.`); return; }
+  clearTimeout(OD.luego); clearTimeout(OD.perro);
+  const mio = ++OD.turno, vivo = () => mio === OD.turno, u = OD.u = new SpeechSynthesisUtterance(odVoz(f.t));   // OD.u: Chrome suelta la que nadie sostiene, y su `end` no llega
+  OD.i = i; OD.suena = true; odPalabra(null); odSenala(true);
+  u.voice = v; u.lang = v.lang; u.rate = odVel();
+  let t0 = 0; u.onstart = () => { if (vivo()) clearTimeout(OD.perro); };
+  u.onboundary = e => { if (!vivo()) return; if (!odPieza()) { odPara(); return; } if (e.name !== 'sentence') odPalabra(f, e.charIndex, e.charLength); };   // salió de la página: se calla en la palabra, no al final
+  u.onend = () => { if (!vivo()) return; clearTimeout(OD.perro);
+    if (f.t.length > 12 && performance.now() - t0 < 150) { odPara(); toast('este navegador no tiene voz: ábrelo en Chrome o Safari.'); return; }   // sin esto recorría la pieza entera en silencio
+    const n = OD.F[i + 1]; OD.luego = setTimeout(() => { if (!vivo()) return; if (odPieza()) odDi(i + 1); else odPara(); }, n?.corte ? 420 : f.fin ? 140 : 30); };
+  u.onerror = e => { if (!vivo()) return; odPara(); toast('la voz se cortó (' + e.error + '). Dale otra vez.'); };
+  OD.perro = setTimeout(() => { if (vivo()) { odPara(); toast('la voz no arrancó. Dale otra vez.'); } }, 6000);
+  const habla = () => { if (vivo()) { t0 = performance.now(); speechSynthesis.speak(u); } };
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(habla, 60); } else habla();   // en el teléfono la primera tiene que salir dentro del toque
+}
+function odSalta(d) {
+  let i = OD.i + d; while (OD.F[i]?.muda) i += d; if (!OD.F[i]) return;
+  if (OD.suena) odDi(i); else { OD.i = i; odSenala(true); }
+}
+window.addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => odVozMenu();   // Chrome las entrega tarde
+
+/* ── lo que se ve mientras suena ── */
+function odPalabra(f, en, largo) {
+  if (!window.CSS?.highlights || typeof Highlight !== 'function') return;
+  CSS.highlights.delete('od-palabra'); if (!f) return;
+  const i = f.partes.findIndex((p, k) => en >= p.en && (k === f.partes.length - 1 || en < f.partes[k + 1].en)), n = document.querySelectorAll(`#od-texto [data-od-f="${OD.F.indexOf(f)}"]`)[i]?.firstChild;
+  if (!n) return; const a = Math.min(en - f.partes[i].en, n.length), r = new Range(); r.setStart(n, a); r.setEnd(n, Math.min(n.length, a + (largo || 1))); CSS.highlights.set('od-palabra', new Highlight(r));
+}
+function odSenala(ven) {
+  const t = document.getElementById('od-texto'); if (!t) return;
+  t.querySelectorAll('.va').forEach(e => e.classList.remove('va'));
+  const E = t.querySelectorAll(`[data-od-f="${OD.i}"]`); E.forEach(e => e.classList.add('va'));
+  const b = document.querySelector('[data-od="suena"]'); if (b) { b.firstElementChild.textContent = OD.suena ? 'Pausa' : OD.i ? 'Seguir' : 'Escuchar'; b.setAttribute('aria-pressed', OD.suena); }
+  const seg = odSegundos(OD.F.slice(OD.i), odVel()), va = document.getElementById('od-va'), m = odPieza() && [...OD.donde.values()].some(x => odEntera(x, OD.F, OD.i));
+  if (va) va.textContent = `${!OD.i ? 'dura' : seg >= 50 && seg < 90 ? 'queda' : 'quedan'} ${seg < 50 ? 'segundos' : seg < 90 ? 'un minuto' : `${Math.round(seg / 60)} min`}`;
+  const x = document.querySelector('[data-od="marca"]'); if (x) { x.classList.toggle('on', !!m); x.setAttribute('aria-pressed', !!m); }
+  if (!ven || !E[0] || Date.now() - OD.mano < 4000) return;
+  const c = folioScroller().getBoundingClientRect(), r = E[0].getBoundingClientRect();
+  if (r.top < c.top + 110 || r.bottom > c.bottom - 90) E[0].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+document.addEventListener('wheel', () => { OD.mano = Date.now(); }, { passive: true });
+document.addEventListener('touchmove', () => { OD.mano = Date.now(); }, { passive: true });
+
+/* ── la página ── */
+async function odDePieza(caja, p, vs, vivo) {
+  const v = cpVersion({ v: '' }, '', vs), pegado = OD.pegado?.de === p.id ? OD.pegado : null; if (!v && !pegado) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
+  const verso = p.kind === 'poema', R = (verso ? r => r : odJunta)(pegado ? pzRenglones(pegado.raw) : await pzTexto(v.p)); if (!vivo()) return;
+  const clave = [p.id, pegado ? pegado.at : v.p, verso && OD.corrido].join('|');
+  if (clave !== OD.clave) { odPara(); Object.assign(OD, { clave, R, F: odFrases(R, verso, OD.corrido), i: 0 }); OD.i = Math.max(0, OD.F.findIndex(f => !f.muda)); }
+  const chip = (c, t) => `<button type="button" class="pz-chip${OD.corrido === c ? ' on' : ''}" data-od="${c ? 'corrido' : 'versos'}">${t}</button>`;
+  caja.innerHTML = `<div class="od"><div class="od-barra" role="group" aria-label="Lectura en voz alta">
+      <button type="button" class="btn pri" data-od="suena"><span>Escuchar</span> <kbd>espacio</kbd></button>
+      <span class="od-paso"><button type="button" data-od="atras" aria-label="Frase anterior">←</button><button type="button" data-od="sigue" aria-label="Frase siguiente">→</button></span>
+      <button type="button" class="btn od-x" data-od="marca">Suena raro <kbd>x</kbd></button><span id="od-va"></span>
+      <span class="od-voz"><select id="od-vel" aria-label="Velocidad">${OD_VEL.map(x => `<option value="${x}"${x === odVel() ? ' selected' : ''}>${String(x).replace('.', ',')}×</option>`).join('')}</select><select id="od-voz" aria-label="Voz"></select></span></div>
+    <div class="od-hoja${verso ? ' verso' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(pzPalabras(pegado.raw).length)} palabras</em></header>` : pzCabeza(p, v)}
+      <div class="od-que">${verso ? chip(false, 'Verso a verso') + chip(true, 'De corrido') : ''}${pegado ? '<button type="button" class="od-link" data-od="guardada">volver a la versión guardada</button>' : `<button type="button" class="od-link" data-od="pega">${OD.pega ? 'dejarlo' : '¿la cambiaste hoy? pega el texto de ahora'}</button>`}</div>
+      ${OD.pega ? '<form class="cm-pon" id="od-pon"><textarea rows="4" placeholder="Cópiala de Google Docs y pégala aquí. No se guarda: es sólo para oírla." aria-label="El texto de ahora" spellcheck="false"></textarea><div><button type="submit" class="btn pri">Usar este texto</button></div></form>' : ''}
+      <div id="od-texto">${odTexto()}</div></div><div id="od-marcas" class="od-marcas"></div></div></div>`;
+  const vel = caja.querySelector('#od-vel'); vel.addEventListener('change', () => { odPon({ vel: +vel.value }); vel.blur(); if (OD.suena) odDi(OD.i); else odSenala(); });
+  const voz = caja.querySelector('#od-voz'); voz.addEventListener('change', () => { odPon({ [voz.dataset.es ? 'es' : 'en']: voz.value }); voz.blur(); if (OD.suena) odDi(OD.i); });
+  const f = caja.querySelector('#od-pon'), t = f?.querySelector('textarea'); if (f) {
+    t.focus(); t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); t.blur(); } });
+    f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } OD.pegado = { de: p.id, raw: t.value, at: Date.now() }; OD.pega = false; pzRefresca(); }); }
+  odVozMenu(); odPinta();
+}
+function odTexto() {
+  const de = OD.R.map(() => []); OD.F.forEach((f, i) => f.partes.forEach((q, j) => de[q.r].push([q.a, q.b, i, j])));
+  return OD.R.map((r, n) => { let k = 0; const h = de[n].map(([a, b, i, j]) => { const x = escapeHtml(r.t.slice(k, a)) + `<span data-od-f="${i}" data-od-p="${i}.${j}">${escapeHtml(r.t.slice(a, b))}</span>`; k = b; return x; }).join('') + escapeHtml(r.t.slice(k));
+    return `<p class="${r.corte ? 'corte' : ''}${de[n].length ? '' : ' nota'}">${h}</p>`; }).join('');
+}
+function odVozMenu() {
+  const s = document.getElementById('od-voz'); if (!s) return;
+  const es = OD.F.filter(f => f.es).length * 2 > OD.F.length, V = odHay(es); s.dataset.es = es ? '1' : '';
+  s.innerHTML = V.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name.replace(/\s*\(.*(?:Spanish|English|español|inglés).*\)$/i, ''))}</option>`).join('') || '<option>sin voz</option>'; s.disabled = !V.length;
+}
+/* las marcas: subrayadas en el texto, y en su lista con sitio para decir qué les pasa */
+function odPinta() {
+  const p = odPieza(), caja = document.getElementById('od-marcas'); if (!p || !caja) return;
+  const M = odMarcas(p); OD.donde = odDonde(OD.F, M);
+  const N = new Set([...OD.donde.values()].flat()); document.querySelectorAll('#od-texto [data-od-p]').forEach(e => e.classList.toggle('raro', N.has(e.dataset.odP)));
+  const orden = M.map(m => [parseInt(OD.donde.get(m.id)[0] ?? 1e9), m]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  caja.innerHTML = `<span class="lbl">Lo que te sonó raro${M.length ? ` · ${M.length}` : ''}</span>` + (orden.map(m => { const d = OD.donde.get(m.id);
+    return `<div class="od-m${d.length ? '' : ' ya'}" data-od-m="${escapeHtml(m.id)}"><button type="button" class="od-q" data-od="oye"${d.length ? '' : ' disabled'} title="oírla otra vez">${escapeHtml(m.q)}</button>
+      <input value="${escapeHtml(m.t === OD_RARO ? '' : m.t)}" placeholder="Qué le pasa" aria-label="Qué le pasa a esa frase" autocomplete="off">
+      <div class="ln-ac">${d.length ? '' : '<em>ya la cambiaste</em>'}<button type="button" data-od="copia" title="para buscarla en el Doc con ⌘F">copiar</button><button type="button" data-od="hecho">hecho</button></div></div>`; }).join('')
+    || '<p class="pz-nota">Cuando algo te suene raro, márcalo y sigue escuchando. Queda aquí y en «Lo que te dijeron».</p>');
+  odSenala();
+}
+function odGuarda(l, quita) {   // como las carpetas: aquí al momento, y a la bodega cuando para de marcar
+  corpus.dichos = [...(quita ? [] : [l]), ...cmDichos().filter(x => x.id !== l.id)].sort((a, b) => b.at.localeCompare(a.at));
+  lnPendGuarda([...lnPend('comentarios').filter(x => x.id !== l.id), quita ? { op: 'del', id: l.id } : { op: 'put', id: l.id, l: { ...l } }], 'comentarios');
+  LN.ya.set(l.id, Date.now()); saveCorpusCache(); clearTimeout(OD.sube); OD.sube = setTimeout(lnSube, 2500);
+  const n = document.querySelector('[data-modo="dice"] b'), p = odPieza(); if (n && p) n.textContent = cmTodos().filter(c => c.p === p.id).length;
+}
+function odMarca() {
+  const p = odPieza(), f = OD.F[OD.i]; if (!p || !f) return;
+  const ya = odMarcas(p).find(m => odEntera(OD.donde.get(m.id), OD.F, OD.i));
+  if (ya && ya.t !== OD_RARO) { document.querySelector(`[data-od-m="${ya.id}"] input`)?.focus(); return; }   // con nota escrita no se borra de un teclazo
+  if (ya) odGuarda(ya, true);
+  else { const at = cpAhora(); odGuarda({ id: at.replace(/[-:]/g, '') + '-' + Math.random().toString(36).slice(2, 6).padEnd(4, '0'), at, t: OD_RARO, quien: OD_QUIEN, de: p.id, q: cmRaya(f.t), oido: 1 }); }
+  odPinta();
+}
+function odAccion(ac, el) {
+  const id = el.closest('[data-od-m]')?.dataset.odM, m = id && cmDichos().find(x => x.id === id);
+  if (ac === 'suena') { if (OD.suena) odPara(); else odDi(OD.i); }
+  if (ac === 'atras') odSalta(-1);
+  if (ac === 'sigue') odSalta(1);
+  if (ac === 'marca') odMarca();
+  if (ac === 'versos' || ac === 'corrido') { OD.corrido = ac === 'corrido'; pzRefresca(); }
+  if (ac === 'pega') { OD.pega = !OD.pega; pzRefresca(); }
+  if (ac === 'guardada') { OD.pegado = null; pzRefresca(); }
+  if (!m) return;
+  if (ac === 'oye') odDi(parseInt(OD.donde.get(id)[0]));
+  if (ac === 'copia') navigator.clipboard.writeText(m.q).then(() => toast('copiada. En el Doc, ⌘F y pégala.'), () => toast('no pude copiar: el navegador no dio permiso.'));
+  if (ac === 'hecho') { odGuarda({ ...m, hecho: 1 }); odPinta(); }
+}
+function odTecla(k) {
+  const ac = { ' ': 'suena', x: 'marca', ArrowLeft: 'atras', ArrowRight: 'sigue' }[k]; if (!ac) return false;
+  odAccion(ac, document.body); return true;
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest?.(s); let el;
+  if ((el = q('[data-od]'))) { odAccion(el.dataset.od, el); return; }
+  if ((el = q('[data-od-f]')) && !String(getSelection())) odDi(+el.dataset.odF);
+});
+document.addEventListener('change', e => {
+  const id = e.target.closest?.('[data-od-m]')?.dataset.odM, m = id && cmDichos().find(x => x.id === id); if (m) odGuarda({ ...m, t: cmRaya(e.target.value) || OD_RARO });
+});
+document.addEventListener('keydown', e => { if (e.target.closest?.('[data-od-m] input') && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopPropagation(); e.target.blur(); } }, true);
+/* FIN ESCUCHAR */
 
 const CORPUS_STALE_MS = 30 * 60 * 1000;   // auto-refresh the bodega when the cache is older than 30 min
 async function initArchivo() {
