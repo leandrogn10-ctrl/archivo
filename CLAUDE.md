@@ -96,6 +96,14 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   leave the piece). A piece is found by ANY of its Doc ids (`pzPorDoc`): the one that heads it changes when a copy is edited.
   Seams: the ficha's plate, the class page, Hoy, and `?pieza=<docId>`. `state.tallerFuera` = Docs he took off the shelf.
   `node test-taller.js` pins the comparison engine (between the `PZ:MOTOR` marks) on invented text, with re-planted defects.
+- **El Cuaderno** (`/* EL CUADERNO`, mode `cuaderno`, beside the shelf) — the lines he wants to keep: ones that occur to him, and
+  ones he cut from a piece («guardar»). One box: typing searches his lines and every sentence and cut of every draft, ↵ saves.
+  One file per line, `cuaderno/<id>.txt` in the corpus (never `.md`: a line is not a ficha), so two devices never write the same
+  file. Every change goes to localStorage first (`LN_PEND`) and is sent when GitHub answers; `lnFundir` is what keeps a line just
+  saved, or just removed, from flickering back when the tree was read a moment too early. Drafts are fetched whole once
+  (IndexedDB) and then only the new ones. «Ya está en…» is computed by the night's `taller.py` (`uses`), so it is a day late.
+  No model ever reads or edits a line. The city writes the same format («…, línea» in its quick capture, phone included):
+  a change to `lnLeer`/`lnArchivo` must be made in `_lineFile` there too. Pinned in `test-taller.js` (`LN:MOTOR`).
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the

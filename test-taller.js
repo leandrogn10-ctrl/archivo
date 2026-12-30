@@ -7,7 +7,9 @@ function load(src) {
   const a = src.indexOf('/* PZ:MOTOR'), b = src.indexOf('/* /PZ:MOTOR */');
   if (a < 0 || b < a || src.indexOf('/* PZ:MOTOR', a + 1) > 0) throw new Error('PZ:MOTOR must appear exactly once');
   const ctx = {}; vm.createContext(ctx);
-  vm.runInContext(src.slice(a, b) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones};', ctx);
+  const c = src.indexOf('/* LN:MOTOR'), d = src.indexOf('/* /LN:MOTOR */');
+  if (c < b || d < c || src.indexOf('/* LN:MOTOR', c + 1) > 0) throw new Error('LN:MOTOR must appear exactly once, after PZ:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -46,6 +48,28 @@ function run(api) {
   ok('versions-newest-first-across-copies', vs.map(v => v.doc).join('') === 'ABA');
   const big = Array.from({ length: 400 }, (_, i) => ({ t: 'line number ' + i + ' of a long paper about bridge ' + (i * 7919 % 997) })), t0 = Date.now();
   ok('long-paper-aligns', cover(big, big.filter((_, i) => i % 9)) && Date.now() - t0 < 1500);
+  // ── EL CUADERNO
+  const L = { id: '20260102T030405-abcd', at: '2026-01-02T03:04:05', como: 'mano', t: 'the lamp owes me\n  a slow apology\n\n---\nand salt' };
+  const back = api.lnLeer('cuaderno/' + L.id + '.txt', api.lnArchivo(L), 's1');
+  ok('a-line-comes-back-verbatim', back && back.t === L.t && back.at === L.at && back.id === L.id && !('de' in back));
+  ok('origin-kept', api.lnLeer('cuaderno/x.txt', api.lnArchivo({ ...L, de: 'DOC1' }), '').de === 'DOC1');
+  ok('bare-file-is-a-line', api.lnLeer('cuaderno/20260304T050607-zz.txt', 'only words\n', '').at === '2026-03-04');
+  const ids = (b, l, q, ya) => api.lnFundir(b, l, q.map(o => ({ ...o, id: String(o.id) })), new Set(ya.map(String))).map(x => x.id).join(), ln = (id, t) => ({ id: String(id), at: '2026-01-0' + id, t: t || 'v' + id });
+  ok('unsent-line-survives-a-pull', ids([ln(1)], [ln(2), ln(1)], [{ op: 'put', id: 2, l: ln(2) }], [2]) === '2,1');
+  ok('just-sent-line-survives-a-stale-tree', ids([ln(1)], [ln(2), ln(1)], [], [2]) === '2,1');
+  ok('removed-line-stays-removed', ids([ln(1), ln(2)], [ln(1)], [{ op: 'del', id: 2 }], [2]) === '1' && ids([ln(1), ln(2)], [ln(1)], [], [2]) === '1');
+  ok('removed-elsewhere-goes', ids([ln(1)], [ln(3), ln(1)], [], []) === '1');
+  ok('an-edit-beats-the-old-copy', api.lnFundir([ln(1, 'old')], [ln(1, 'new')], [{ op: 'put', id: '1', l: ln(1, 'new') }], new Set(['1']))[0].t === 'new');
+  const vv = [{ at: '2025-02', p: 'b' }, { at: '2025-01', p: 'a' }], I = api.lnPasajes({ id: 'P' }, vv, [R2, R1]);
+  ok('cut-and-kept-told-apart', I.some(e => e.cortado && /mayor never/.test(e.t) && e.at === '2025-01') && I.some(e => !e.cortado && /closing thought/.test(e.t)) && !I.some(e => e.cortado && /closing thought/.test(e.t)));
+  const J = I.concat(Array.from({ length: 60 }, (_, i) => ({ t: 'the old road number ' + i, k: ' the old road number ' + i + ' ', p: 'Q', at: '2024', cortado: false })));
+  ok('search-is-by-word-start', api.lnBuscar(J, 'candl', 9).length === 1 && api.lnBuscar(J, 'andles', 9).length === 0);
+  ok('accents-and-case-do-not-matter', api.lnBuscar([{ t: 'x', k: ' ' + api.lnClave('Corazón de Año') + ' ', p: 'Q', at: '1', cortado: false }], 'CORAZON', 9).length === 1);
+  ok('few-words-must-all-be-there', api.lnBuscar(J, 'salt orchard', 9).length === 0);
+  ok('a-half-remembered-line-is-found', /mayor never crossed/.test(api.lnBuscar(J, 'the mayor who never once crossed any of them', 9)[0]?.t || ''));
+  ok('common-words-find-nothing-alone', api.lnBuscar(J, 'the old lantern of a drowned lighthouse', 9).length === 0);
+  const U = { 1: ['D'] }, T = [ln(1), ln(2), ln(3)], hoy = api.lnDeHoy(T, U, '2026-1-1');
+  ok('todays-line-is-unused-and-steady', hoy && hoy.id !== '1' && Array.from({ length: 30 }, (_, i) => api.lnDeHoy(T, U, 'd' + i)).every(x => x.id !== '1') && api.lnDeHoy([...T].reverse(), U, '2026-1-1').id === hoy.id && api.lnDeHoy([ln(1)], U, 'z') === null);
   return bad;
 }
 const live = run(load(SRC));
@@ -55,6 +79,9 @@ const seams = {
   'pull-carries-the-shelf': /corpus = \{ fetchedAt:[^}]*\btaller\b[^}]*\}/, 'failed-pull-keeps-the-old-shelf': /el estante del taller no llegó[^\n]*return old;/,
   'renders-shelf': /view\.mode === 'taller'\) \{ renderTaller\(root\); return; \}/, 'renders-piece': /view\.mode === 'pieza'\) \{ renderPieza\(root\); return; \}/,
   'keys-before-the-street': /pzTecla\(e\)\) \{ e\.preventDefault\(\); return; \}\n  if \(e\.key === 'ArrowLeft'/, 'esc-from-ficha-to-piece': /view\.mode === 'note' && view\.pieza\) \{ pzAbrir/,
+  'pull-carries-the-lines': /corpus = \{ fetchedAt:[^}]*\blineas\b[^}]*\}/, 'failed-pull-keeps-the-lines': /el cuaderno no llegó completo[^\n]*return old \|\| \[\];/,
+  'renders-notebook': /view\.mode === 'cuaderno'\) \{ renderCuaderno\(root\); return; \}/, 'unsent-lines-retried-on-open': /pzEnlace\(\); lnSube\(\);/,
+  'queue-written-before-sending': /function lnPon\(o\) \{ lnPendGuarda\([^\n]*saveCorpusCache\(\); lnSube\(\); \}/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));
@@ -70,12 +97,26 @@ const plant = [
   ['kept-sentences-not-cut', "if (queda(vivas) >= .34 || queda(dichas) >= .5) return;", "if (queda(dichas) >= .5) return;"],
   ['reworded-not-cut', "queda(vivas) >= .34", "queda(vivas) >= 1"],
   ['a-cut-is-told-once-in-its-last-form', "|| queda(dichas) >= .5", ""],
-  ['versions-newest-first-across-copies', "b.at.localeCompare(a.at)", "0"],
+  ['versions-newest-first-across-copies', "b.at.localeCompare(a.at) || pieza", "0 || pieza"],
+  ['a-line-comes-back-verbatim', ".replace(/^\\n+|\\s+$/g, '');\n  return t ?", ".replace(/\\s+/g, ' ');\n  return t ?"],
+  ['unsent-line-survives-a-pull', "else out.set(o.id, { ...(out.get(o.id) || {}), ...o.l }); }\n  for", "}\n  for", "if (!out.has(l.id) && ya.has(l.id)) out.set(l.id, l);", ""],
+  ['just-sent-line-survives-a-stale-tree', "if (!out.has(l.id) && ya.has(l.id)) out.set(l.id, l);", ""],
+  ['removed-line-stays-removed', "if (!locales.some(l => l.id === id)) out.delete(id);", ";"],
+  ['removed-elsewhere-goes', "!out.has(l.id) && ya.has(l.id)", "!out.has(l.id)"],
+  ['cut-and-kept-told-apart', "forEach(c => mete(c, g.v, true))", "forEach(c => mete(c, vs[u], true))"],
+  ['few-words-must-all-be-there', "k === toks.length", "k > 0"],
+  ['a-half-remembered-line-is-found', "toks.length <= 3 ? k === toks.length : k >= 3 && s / total >= .5", "k === toks.length"],
+  ['common-words-find-nothing-alone', "k >= 3 && s / total >= .5", "k >= 2"],
+  ['todays-line-is-unused-and-steady', "lineas.filter(l => !(usos[l.id] || []).length).sort(", "lineas.slice().sort("],
 ];
 let red = 0;
-for (const [name, from, to] of plant) {
-  if (SRC.split(from).length !== 2) { console.log('✗ control «' + name + '»: its line is not there exactly once'); process.exit(1); }
-  let got; try { got = run(load(SRC.replace(from, () => to))); } catch (e) { got = ['threw ' + e.message]; }
+for (const [name, ...pares] of plant) {
+  let roto = SRC;
+  for (let i = 0; i < pares.length; i += 2) {
+    if (SRC.split(pares[i]).length !== 2) { console.log('✗ control «' + name + '»: its line is not there exactly once'); process.exit(1); }
+    roto = roto.replace(pares[i], () => pares[i + 1]);
+  }
+  let got; try { got = run(load(roto)); } catch (e) { got = ['threw ' + e.message]; }
   if (got.includes(name)) red++; else { console.log('✗ control «' + name + '» stayed green (got: ' + got + ')'); process.exitCode = 1; }
 }
 if (!process.exitCode) console.log(`✓ taller: engine and seams green, ${red}/${plant.length} controls red`);
