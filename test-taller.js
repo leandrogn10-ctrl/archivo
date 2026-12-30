@@ -6,12 +6,14 @@ const SRC = fs.readFileSync(__dirname + '/index.html', 'utf8');
 function load(src) {
   const a = src.indexOf('/* PZ:MOTOR'), b = src.indexOf('/* /PZ:MOTOR */');
   if (a < 0 || b < a || src.indexOf('/* PZ:MOTOR', a + 1) > 0) throw new Error('PZ:MOTOR must appear exactly once');
-  const ctx = {}; vm.createContext(ctx);
+  const ctx = { TextEncoder }; vm.createContext(ctx);
   const c = src.indexOf('/* LN:MOTOR'), d = src.indexOf('/* /LN:MOTOR */');
   if (c < b || d < c || src.indexOf('/* LN:MOTOR', c + 1) > 0) throw new Error('LN:MOTOR must appear exactly once, after PZ:MOTOR');
   const e = src.indexOf('/* CM:MOTOR'), f = src.indexOf('/* /CM:MOTOR */');
   if (e < d || f < e || src.indexOf('/* CM:MOTOR', e + 1) > 0) throw new Error('CM:MOTOR must appear exactly once, after LN:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente};', ctx);
+  const g = src.indexOf('/* CP:MOTOR'), h = src.indexOf('/* /CP:MOTOR */');
+  if (g < f || h < g || src.indexOf('/* CP:MOTOR', g + 1) > 0) throw new Error('CP:MOTOR must appear exactly once, after CM:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -88,6 +90,38 @@ function run(api) {
   const R = api.cmLista(PS, { D3: [{ id: 'r', at: '2026-01-01', who: '', t: 'is it clear?', re: [{ who: 'Zoé', at: '2026-01-02', t: 'the lantern is not' }], open: 1 }] }, []);
   ok('replies-are-searched-and-counted', api.cmFiltra(R, { ver: 'todos', q: 'LANTERN zoe' }).length === 1 && api.cmFiltra(R, { ver: 'todos', q: 'antern' }).length === 0 && api.cmGente(R)[0]?.w === 'Zoé' && api.cmFiltra(R, { ver: 'todos', quien: 'Zoé' }).length === 1);
   ok('people-count-pieces', JSON.stringify(api.cmGente(M.filter(c => c.p)).map(g => [g.w, g.n, g.piezas])) === '[["Cy",1,1],["Bo",6,1]]');
+  // ── LAS CARPETAS
+  const F = { id: '20260405T060708-cd34', at: '2026-04-05T06:07:08', nombre: 'Lantern \n tope: 99', tope: 6, forma: 'doble', salto: 0, enviada: '', t: 'six pages\n---\npieza: X - no\nand salt',
+    piezas: [{ de: 'D1', v: '', titulo: 'The salt \n pieza: Z - z' }, { de: 'D3', v: 'b/D3/1.txt', titulo: '' }] };
+  const f1 = api.cpLeer('carpetas/' + F.id + '.txt', api.cpArchivo(F), 's') || { piezas: [] };
+  ok('a-folder-comes-back-whole', f1.id === F.id && f1.tope === 6 && f1.forma === 'doble' && f1.salto === 0 && f1.t === F.t && f1.enviada === '' && f1.piezas.length === 2 && f1.piezas[1].v === 'b/D3/1.txt' && f1.piezas[1].titulo === '');
+  ok('a-title-cannot-add-a-piece', f1.nombre === 'Lantern tope: 99' && f1.piezas[0].titulo === 'The salt pieza: Z - z' && f1.piezas[0].v === '');
+  ok('other-files-are-not-folders', api.cpLeer('carpetas/x.txt', api.lnArchivo(L), '') === null);
+  const MD = '---\ntitle: x\n---\n# The *Third* Arch\n\nShe said *no, and  \nthe river* agreed.  \n**Salt**, snake_case_word, 5 \\* 3, 2 * 4 and \\*not this\\*\n\n* * *\n\n* oranges\n\n[a door](http://a.b/c) ![][image1]\n[image1]: <data:image/png;base64,AAA>\n';
+  const Bq = api.cpBloques(MD), junta = l => l.runs.map(r => r.t).join(''), cur = l => l.runs.filter(r => r.i).map(r => r.t).join('|');
+  ok('italics-kept-across-lines', cur(Bq[1]) === 'no, and' && cur(Bq[2]) === 'the river' && cur(Bq[0]) === 'Third' && Bq[0].h === 1);
+  ok('only-real-marks-are-marks', junta(Bq[3]) === 'Salt, snake_case_word, 5 * 3, 2 * 4 and *not this*' && cur(Bq[3]) === '' && Bq[3].runs[0].b && !Bq[3].runs[1].b);
+  ok('breaks-and-lists', Bq[4].hr === 1 && Bq[5].li === 1 && junta(Bq[5]) === 'oranges' && junta(Bq[6]) === 'a door' && Bq.length === 7);
+  ok('stanza-breaks-in-the-folder', Bq.map(l => +l.corte).join('') === '0100111');
+  ok('same-words-as-the-shelf', [POEMA1, POEMA2, E1, E2].every(t => api.cpBloques(t).map(junta).join('\n') === api.pzRenglones(t).map(r => r.t).join('\n')));
+  const bl = t => api.cpBloques(t), Z = [{ titulo: '', kind: 'poema', bloques: bl(POEMA1) }, { titulo: 'Bridges', kind: 'cuento', bloques: bl(E2) }], H = api.cpHoja(Z, { forma: 'taller', salto: 1 });
+  ok('poems-single-prose-double', H.filter(p => p.n === 0).every(p => p.esp === 1 && !p.sangra) && H.filter(p => p.n === 1).every(p => p.esp === 2) && H.filter(p => p.sangra).length === 4);
+  ok('the-stanza-is-an-empty-line', H.filter(p => p.n === 0).map(p => p.runs.length).join('') === '11011' && !H.some(p => p.n === 1 && !p.runs.length));
+  ok('one-page-break-per-piece', H.filter(p => p.salta).length === 1 && H.find(p => p.salta).runs[0].t === 'Bridges' && !api.cpHoja(Z, { forma: 'taller', salto: 0 }).some(p => p.salta));
+  ok('formats', api.cpHoja(Z, { forma: 'doble', salto: 1 }).every(p => p.esp === 2 && !p.sangra) && api.cpHoja(Z, { forma: 'docs', salto: 1 }).every(p => p.esp === 1.15));
+  const X = api.cpDocx(api.cpHoja([{ titulo: 'Salt & <iron>', kind: 'poema', bloques: bl('a *b* c\n') }, Z[1]], { forma: 'taller', salto: 1 }), 'taller'), doc = X['word/document.xml'];
+  ok('word-file-says-the-same', doc.includes('Salt &amp; &lt;iron&gt;') && /<w:r><w:rPr><w:i\/><\/w:rPr><w:t xml:space="preserve">b<\/w:t>/.test(doc) && doc.split('<w:pageBreakBefore/>').length === 2 && doc.includes('w:line="240"') && doc.includes('w:line="480"') && doc.includes('w:w="12240"') && X['word/styles.xml'].includes('Times New Roman'));
+  ok('word-file-says-nothing-else', !/creator|docProps|author/i.test(JSON.stringify(X)));
+  const zb = Buffer.from(api.cpZip({ 'a/ñ.xml': '123456789', 'b.xml': 'salt ñ' })), leidos = {};
+  for (let at = zb.readUInt32LE(zb.length - 6), i = 0; i < zb.readUInt16LE(zb.length - 12); i++) {
+    const nl = zb.readUInt16LE(at + 28), nom = zb.subarray(at + 46, at + 46 + nl).toString(), lo = zb.readUInt32LE(at + 42), sz = zb.readUInt32LE(at + 24);
+    leidos[nom] = [zb.readUInt32LE(at) === 0x02014b50 && zb.readUInt32LE(lo) === 0x04034b50 && zb.readUInt32LE(at + 16) === zb.readUInt32LE(lo + 14), zb.subarray(lo + 30 + nl, lo + 30 + nl + sz).toString(), zb.readUInt32LE(at + 16)]; at += 46 + nl;
+  }
+  ok('the-zip-opens', JSON.stringify(leidos) === JSON.stringify({ 'a/ñ.xml': [true, '123456789', 0xCBF43926], 'b.xml': [true, 'salt ñ', leidos['b.xml']?.[2]] }));
+  const V = [{ p: 'n', at: '3', part: 1 }, { p: 'm', at: '2' }, { p: 'o', at: '1' }];
+  ok('an-open-folder-follows-the-piece', api.cpVersion({ v: '' }, '', V).p === 'm' && api.cpVersion({ v: 'o' }, '', V).p === 'm');
+  ok('a-sent-folder-stays-as-sent', api.cpVersion({ v: 'o' }, '2026-04-06', V).p === 'o' && api.cpVersion({ v: 'gone' }, '2026-04-06', V).p === 'gone');
+  ok('the-count-says-how-many-over', api.cpCuenta(1, 0) === '1 página' && api.cpCuenta(6, 6) === '6 de 6 páginas' && api.cpCuenta(7, 6) === '7 de 6 páginas, te sobra 1' && api.cpCuenta(9, 6).endsWith('te sobran 3'));
   return bad;
 }
 const live = run(load(SRC));
@@ -97,12 +131,15 @@ const seams = {
   'pull-carries-the-shelf': /corpus = \{ fetchedAt:[^}]*\btaller\b[^}]*\}/, 'failed-pull-keeps-the-old-shelf': /el estante del taller no llegó[^\n]*return old;/,
   'renders-shelf': /view\.mode === 'taller'\) \{ renderTaller\(root\); return; \}/, 'renders-piece': /view\.mode === 'pieza'\) \{ renderPieza\(root\); return; \}/,
   'keys-before-the-street': /pzTecla\(e\)\) \{ e\.preventDefault\(\); return; \}\n  if \(e\.key === 'ArrowLeft'/, 'esc-from-ficha-to-piece': /view\.mode === 'note' && view\.pieza\) \{ pzAbrir/,
-  'pull-carries-the-lines': /corpus = \{ fetchedAt:[^}]*\blineas\b[^}]*\}/, 'failed-pull-keeps-the-lines': /el cuaderno no llegó completo[^\n]*return old \|\| \[\];/,
+  'pull-carries-the-lines': /corpus = \{ fetchedAt:[^}]*\blineas\b[^}]*\}/, 'failed-pull-keeps-the-lines': /toast\(LN_CAJON\[dir\]\.falla \+ [^\n]*return old \|\| \[\];/,
   'renders-notebook': /view\.mode === 'cuaderno'\) \{ renderCuaderno\(root\); return; \}/, 'unsent-lines-retried-on-open': /pzEnlace\(\); lnSube\(\);/,
   'renders-comments': /view\.mode === 'comentarios'\) \{ renderComentarios\(root\); return; \}/, 'pull-carries-the-comments': /corpus = \{ fetchedAt:[^}]*\bdichos, comentarios\b[^}]*\}/,
   'failed-pull-keeps-the-comments': /los comentarios de tus Docs no llegaron[^\n]*return old;/, 'each-drawer-its-own-queue': /pend: 'archivo\.lineas\.pend'[^\n]*\n\s*comentarios: \{ pend: 'archivo\.dichos\.pend'/,
   'queue-written-before-sending': /function lnPon\(o, dir = 'cuaderno'\) \{ lnPendGuarda\([^\n]*saveCorpusCache\(\); lnSube\(\); \}/,
   'a-draft-cut-short-is-fetched-whole': /for \(const p of faltan\) if \(typeof tengo\[p\] !== 'string'\)[^\n]*\n\s*try \{ tengo\[p\] = await pzCrudo\(p\);/,
+  'renders-folders': /view\.mode === 'carpetas'\) \{ renderCarpetas\(root\); return; \}\n\s*if \(view\.mode === 'carpeta'\) \{ renderCarpeta\(root\); return; \}/, 'pull-carries-the-folders': /corpus = \{ fetchedAt:[^}]*\bcarpetas\b[^}]*\}/,
+  'folders-have-their-own-queue': /carpetas: \{ pend: 'archivo\.carpetas\.pend'/, 'a-folder-is-kept-here-before-it-is-sent': /function cpGuarda\(c\) \{[^}]*\n\s*lnPendGuarda\(/,
+  'screen-and-word-share-one-sheet': /CP\.hoja = hoja; cpMide\(\);[\s\S]*cpZip\(cpDocx\(CP\.hoja, c\.forma\)\)/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));
@@ -137,6 +174,20 @@ const plant = [
   ['replies-are-searched-and-counted', "[c.who, ...(c.re || []).map(r => r.who)]", "[c.who]"],
   ['people-count-pieces', "x.ps.add(c.p)", "x.ps.add(c.id)"],
   ['todays-line-is-unused-and-steady', "lineas.filter(l => !(usos[l.id] || []).length).sort(", "lineas.slice().sort("],
+  ['a-folder-comes-back-whole', "salto: de('salto') === '0' ? 0 : 1", "salto: 1"],
+  ['a-title-cannot-add-a-piece', "${p.v || '-'} ${cmRaya(p.titulo)}", "${p.v || '-'} ${p.titulo}"],
+  ['italics-kept-across-lines', "corte = false; b = i = false; continue; }\n", "corte = false; b = i = false; continue; }\n      b = i = false;\n"],
+  ['only-real-marks-are-marks', "|| (bajo && /[\\p{L}\\p{N}]/u.test(a) && /[\\p{L}\\p{N}]/u.test(z))", ""],
+  ['stanza-breaks-in-the-folder', "corte = out.length > 0;", "corte = false;"],
+  ['same-words-as-the-shelf', "mete(txt.slice(k));", "mete(txt.slice(k, -1));"],
+  ['poems-single-prose-double', "forma === 'taller' && suelto ? 1 : 2", "2"],
+  ['the-stanza-is-an-empty-line', "if (corte && !sangra) nada();", ""],
+  ['one-page-break-per-piece', "if (n && salto && out[desde])", "if (salto && out[desde])"],
+  ['word-file-says-the-same', "${cpX(r.t)}</w:t>", "${r.t}</w:t>"],
+  ['the-zip-opens', "return (c ^ 0xFFFFFFFF) >>> 0; };", "return c >>> 0; };"],
+  ['a-sent-folder-stays-as-sent', "if (enviada && item.v)", "if (false)"],
+  ['an-open-folder-follows-the-piece', "if (enviada && item.v)", "if (item.v)"],
+  ['the-count-says-how-many-over', "n - tope === 1 ? 'te sobra 1'", "false ? 'te sobra 1'"],
 ];
 let red = 0;
 for (const [name, ...pares] of plant) {

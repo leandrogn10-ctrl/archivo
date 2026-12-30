@@ -110,6 +110,13 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   through El Cuaderno's queue: `LN_CAJON` gives each drawer its own localStorage key, on purpose, so an old tab never uploads a
   comment as a line. «Por atender» = open, passage not changed, and from the last year; older ones are never hidden, only not
   counted. No model reads, sums up or scores any of it. Pinned in `test-taller.js` (`CM:MOTOR`), on invented text.
+- **Las carpetas** (`/* LAS CARPETAS`, modes `carpetas` / `carpeta`) — pieces gathered to be sent somewhere: an application, a workshop
+  portfolio. One folder = `carpetas/<id>.txt` in the corpus, through El Cuaderno's queue (its upload waits 2.5s after the last key, since
+  each upload is a commit). A folder points at pieces and follows their newest whole version until he says «ya la envié», then keeps the
+  exact ones he sent. `cpHoja` decides every paragraph ONCE and both the page preview and the .docx read it, so the page count is about
+  the file he gets: 54 of 54 agreed with LibreOffice on 30-dic (22 real pieces in two formats, ten mixed folders). No print-to-PDF on purpose: Chrome can add
+  the page's address to every sheet; Google Docs stays the editor and makes the PDF. Lost, and said on the page: centring, images,
+  extra blank lines (Google's markdown does not carry them). Pinned in `test-taller.js` (`CP:MOTOR`).
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the

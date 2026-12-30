@@ -1035,7 +1035,9 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
   .pz-lados p.hueco{display:none}.pz-lados p.igual:nth-of-type(odd){display:none}.pz{padding:4px 2px 24px}}
 
 /* ── EL CUADERNO ── la caja manda; las líneas se leen como se escriben, en serif y con su renglón */
-.pz-tabs{display:flex;gap:18px;padding:4px 4px 2px}
+.pz-tabs{display:flex;gap:18px;padding:4px 4px 2px;overflow-x:auto;scrollbar-width:none}
+.pz-tabs button{flex:none;white-space:nowrap}
+@media(max-width:420px){.pz-tabs{gap:14px}.pz-tabs button{font-size:14.5px!important}}
 .pz-tabs button{font-family:var(--serif);font-size:16px;font-style:italic;color:var(--ink-3);padding:4px 0 6px;border-bottom:1px solid transparent;cursor:pointer}
 .pz-tabs button:hover{color:var(--ink)}
 .pz-tabs button.on{color:var(--ink);border-bottom-color:var(--brass)}
@@ -1065,6 +1067,65 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
 .ln-hoy{padding:6px 4px 16px;cursor:pointer}
 .ln-hoy p{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.5;color:var(--ink);white-space:pre-line;margin:0}
 .ln-hoy span{font-size:var(--t3);color:var(--ink-3)}
+/* ── LAS CARPETAS ── a la izquierda lo que se decide; a la derecha el papel, claro, porque es lo que va a leer otro */
+.cp{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:36px;max-width:1500px;margin:0 auto;padding:4px 10px 30px}
+.cp-izq,.cp-der{min-width:0}
+.cp-nombre{width:100%;background:none;border:0;border-bottom:1px solid transparent;outline:0;color:var(--ink);font-family:var(--serif);font-size:26px;line-height:1.25;padding:10px 0 6px;text-overflow:ellipsis}
+.cp-nombre:hover:enabled{border-bottom-color:var(--hair)}.cp-nombre:focus{border-bottom-color:var(--brass)}
+#cp-piden{width:100%;resize:none;overflow:auto;background:none;border:0;outline:0;color:var(--ink-2);font-family:var(--ui);font-size:14.5px;line-height:1.5;padding:4px 0 10px}
+.cp ::placeholder,#cp-nueva ::placeholder{color:var(--ink-3)}
+.cp input:disabled,.cp textarea:disabled,.cp select:disabled{opacity:1;color:var(--ink-2);-webkit-text-fill-color:var(--ink-2)}
+.cp-reglas{display:flex;flex-wrap:wrap;gap:12px 20px;padding:14px 0;border-top:1px solid var(--lamp-hair);border-bottom:1px solid var(--lamp-hair);font-size:var(--t2);color:var(--ink-2)}
+.cp-reglas label{display:flex;align-items:center;gap:8px}
+.cp-reglas .cp-ancha{flex:1 1 100%;order:3}
+.cp-reglas input[type=number]{width:56px;text-align:center;-moz-appearance:textfield}
+.cp-reglas input[type=number]::-webkit-inner-spin-button{display:none}
+.cp-reglas input[type=number],.cp-reglas select,.cp-suma>input{background:var(--s1);border:1px solid var(--hair);border-radius:5px;color:var(--ink);font-family:var(--ui);font-size:14px;padding:7px 9px;outline:0;min-width:0}
+.cp-reglas select{flex:1;width:0;text-overflow:ellipsis}
+.cp-reglas input:focus,.cp-reglas select:focus,.cp-suma>input:focus{border-color:color-mix(in srgb,var(--brass) 60%,transparent)}
+.cp-reglas input[type=checkbox]{accent-color:var(--brass);width:16px;height:16px;margin:0}
+.cp-lista{margin:0;padding:0;list-style:none;counter-reset:cp}
+.cp-lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.cp-t{min-width:0}
+.cp-t a,.cp-t>span{display:block;border:0;font-family:var(--serif);font-size:17px;line-height:1.35;color:var(--ink);cursor:pointer}
+.cp-t a:hover{color:var(--brass-2)}
+.cp-t small{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--t3);color:var(--ink-3);margin-top:3px}
+.cp-t small [data-cp-pag]{color:var(--ink-2)}
+.cp-t small span:empty{display:none}
+.cp-t input{width:100%;margin-top:5px;background:none;border:0;border-bottom:1px dashed var(--hair);outline:0;color:var(--ink-2);font-family:var(--ui);font-size:13.5px;padding:4px 0}
+.cp-t input:focus{border-bottom-color:var(--brass);color:var(--ink)}
+.cp-mueve{display:flex;align-items:flex-start;gap:2px}
+.cp-mueve button{width:32px;height:32px;border-radius:5px;color:var(--ink-3);font-size:15px;cursor:pointer}
+.cp-mueve button:hover:enabled{background:var(--s2);color:var(--ink)}
+.cp-mueve button:disabled{opacity:.25;cursor:default}
+.cp-suma{margin:14px 0 4px}
+.cp-suma>input{width:100%}
+#cp-hay button{display:block;width:100%;text-align:left;padding:9px 10px;border-bottom:1px solid var(--hair);cursor:pointer}
+#cp-hay button:hover,#cp-hay button:focus-visible{background:var(--s1)}
+#cp-hay b{display:block;font-family:var(--serif);font-size:15.5px;font-weight:500;color:var(--ink)}
+#cp-hay em{font-style:normal;font-size:var(--t3);color:var(--ink-3)}
+.cp-acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
+.cp-acc .btn{width:auto;margin:0}
+.cp-ojo{font-size:var(--t3);line-height:1.5;color:var(--ink-3);margin:14px 0 0}
+.cp-enviada{font-size:var(--t2);line-height:1.5;color:var(--c-sage-fg);margin:10px 0 0}
+.pz-nota.cp-nota{font-family:var(--serif);font-size:var(--c4);font-style:italic;color:var(--ink-2);padding:14px 4px;max-width:60ch}
+.cp-cuenta{font-family:var(--serif);font-size:20px;color:var(--ink);padding:10px 0 12px;min-height:46px}
+.cp-cuenta.pasa{color:var(--sello-ink)}
+.cp-tira{overflow-x:auto;overflow-y:hidden;padding-bottom:12px;outline:0}
+.cp-rollo{position:relative;overflow:hidden}
+.cp-fondo,.cp-flujo{position:absolute;top:0;left:0;transform:scale(var(--s,.5));transform-origin:0 0}
+.cp-hoja{position:absolute;top:0;width:816px;height:1056px;background:#f8f4ea}
+.cp-hoja span{position:absolute;right:40px;bottom:32px;font:15px var(--ui);color:#9b9282}
+.cp-hoja.sobra{background:#e4c3b6}
+.cp-flujo{top:0;width:624px;height:864px;margin:0;columns:624px;column-gap:220px;column-fill:auto;color:#1c1a17;overflow-wrap:break-word;translate:calc(96px*var(--s,.5)) calc(96px*var(--s,.5))}
+.cp-flujo p{margin:0;font:inherit;color:inherit;orphans:2;widows:2}
+.cp-flujo p.salta{break-before:column}
+.cp-flujo p.sangra{text-indent:48px}
+.cp-flujo p.li{padding-left:48px;text-indent:-24px}
+.cp-flujo .punto{display:inline-block;width:24px;text-indent:0;font-style:normal}
+.cp-flujo p.raya{border-bottom:1px solid #888}
+.cp-fin{display:block;height:0}
+@media(max-width:900px){.cp{grid-template-columns:minmax(0,1fr);gap:18px;padding:4px 2px 24px}.cp-mueve button{width:38px;height:38px}}
 /* ── LO QUE TE DIJERON ── el pasaje en serif, porque es suyo; el comentario en la letra de la interfaz, porque es de otro */
 .cm-grupo{margin:0 4px 26px}
 .cm-grupo h3{display:flex;align-items:baseline;gap:12px;font-family:var(--serif);font-size:18px;font-weight:500;padding:16px 0 8px;border-bottom:1px solid var(--lamp-hair);margin:0}
@@ -2927,9 +2988,10 @@ async function pullCorpus() {
     const taller = await pzPull(repo, (tree.tree || []).find(f => f.path === 'taller.json'), corpus?.taller || null);
     const lineas = await lnPull(repo, branch, tree.tree || [], corpus?.lineas, 'cuaderno');
     const dichos = await lnPull(repo, branch, tree.tree || [], corpus?.dichos, 'comentarios');
+    const carpetas = await lnPull(repo, branch, tree.tree || [], corpus?.carpetas, 'carpetas');
     const comentarios = await cmPull(repo, (tree.tree || []).find(f => f.path === 'comentarios.json'), corpus?.comentarios || null);
     // `route` rides along so settings can print which door actually served, not which was tried.
-    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas, dichos, comentarios };
+    corpus = { fetchedAt: pullError ? 0 : Date.now(), notes, turno, route, taller, lineas, dichos, comentarios, carpetas };
     kinReset();   // los memos de la unión no sobreviven a un barrido
     warmSearchIndex();
     saveCorpusCache();
@@ -3969,7 +4031,7 @@ const S = {
   get drawer(){
     if (view.mode === 'classes') return 'clases';
     if (view.mode === 'class')   return 'clase:' + view.course;
-    if (view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios') return 'taller';
+    if (view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios' || view.mode === 'carpetas' || view.mode === 'carpeta') return 'taller';
     if (view.mode === 'note')    return view.drawer || 'todo';
     return view.drawer;
   }
@@ -6026,6 +6088,7 @@ document.addEventListener('keydown', e => {
     if (view.mode === 'note' && view.pieza) { pzAbrir(view.pieza); return; }
     if (view.mode === 'note')            { view = { mode:'list', drawer:view.drawer, slug:null, q:'' }; renderAll(); return; }
     if (searchInput.value.trim())        { searchInput.value=''; view={mode:'list',drawer:view.drawer,slug:null,q:''}; renderAll(); searchInput.blur(); return; }
+    if (view.mode === 'carpeta')         { view = { mode:'carpetas', drawer:null, slug:null, q:'' }; renderAll(); return; }
     if (view.mode === 'pieza')           { view = { mode:'taller', drawer:null, slug:null, q:'' }; renderAll(); return; }
     if (view.mode === 'class')           { view = { mode:'classes', drawer:null, slug:null, q:'' }; renderAll(); return; }
     if (view.mode !== 'list' || view.drawer) { PANO.go(null); searchInput.blur(); return; }   // → Hoy
@@ -6067,14 +6130,14 @@ document.addEventListener('keydown', e => {
      primero las lentes, después los cajones— y da la vuelta por los dos
      extremos. Va antes de `listLive()` porque cambiar de cajón tiene sentido
      también desde la mesa, la sala o una lista vacía. */
-  if ((view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios') && pzTecla(e)) { e.preventDefault(); return; }
+  if ((view.mode === 'taller' || view.mode === 'pieza' || view.mode === 'cuaderno' || view.mode === 'comentarios' || view.mode === 'carpetas' || view.mode === 'carpeta') && pzTecla(e)) { e.preventDefault(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     if (view.mode === 'note') return;                 // en el folio, ← → son del texto
     e.preventDefault();
     const calle = PANO.street();
     if (!calle.length) return;
     const actual = view.mode === 'classes' || view.mode === 'class' ? 'clases'
-      : view.mode === 'taller' || view.mode === 'cuaderno' || view.mode === 'comentarios' ? 'taller' : view.drawer;
+      : view.mode === 'taller' || view.mode === 'cuaderno' || view.mode === 'comentarios' || view.mode === 'carpetas' ? 'taller' : view.drawer;
     const at = calle.indexOf(actual);
     const paso = e.key === 'ArrowRight' ? 1 : -1;
     const next = at < 0 ? (e.key === 'ArrowRight' ? 0 : calle.length - 1)
@@ -6408,11 +6471,13 @@ function renderView() {
     return;
   }
 
-  document.getElementById('work').classList.toggle('pz-ancho', view.mode === 'pieza');
+  document.getElementById('work').classList.toggle('pz-ancho', view.mode === 'pieza' || view.mode === 'carpeta' || view.mode === 'carpetas');
   if (view.mode === 'taller') { renderTaller(root); return; }
   if (view.mode === 'pieza') { renderPieza(root); return; }
   if (view.mode === 'cuaderno') { renderCuaderno(root); return; }
   if (view.mode === 'comentarios') { renderComentarios(root); return; }
+  if (view.mode === 'carpetas') { renderCarpetas(root); return; }
+  if (view.mode === 'carpeta') { renderCarpeta(root); return; }
   if (view.mode === 'classes') {   // the class index: semesters → classes, drawn from every drawer's course: field
     const withCourse = corpus.notes.filter(n => n.fm.course);
     header.textContent = 'Clases';
@@ -6833,6 +6898,7 @@ function renderPieza(root) {
     <div id="pz-cuerpo" class="pz-cuerpo${p.kind === 'poema' ? ' verso' : ''}" aria-live="polite"><p class="pz-nota">trayendo el texto…</p></div>
     <div class="junction">
       ${lnDePieza(p)}
+      ${cpDePieza(p)}
       ${kin.length ? `<section><span class="lbl">Comparte texto con</span>${kin.map(k => `<div class="jx-kin" data-pieza="${escapeHtml(k.q.id)}"><span class="aff"><i style="width:${Math.round(k.c * 100)}%"></i></span><b>${escapeHtml(k.q.title)}</b><em>${Math.round(k.c * 100)}%</em></div>`).join('')}</section>` : ''}
       ${fichas.length ? `<section><span class="lbl">En el archivo</span>${fichas.map(n => `<div class="jx-kin" data-open="${escapeHtml(n.slug)}"><b>${escapeHtml(n.fm.title || n.slug)}</b><em>${escapeHtml(n.folder)}</em></div>`).join('')}</section>` : ''}
     </div></div>`;
@@ -6921,6 +6987,8 @@ function pzTecla(e) {
   const k = e.key;
   if (view.mode === 'cuaderno') return lnTecla(e);
   if (view.mode === 'comentarios') return cmTecla(e);
+  if (view.mode === 'carpetas') { if (k !== 'n') return false; document.querySelector('#cp-nueva textarea')?.focus(); return true; }
+  if (view.mode === 'carpeta') return k.startsWith('Arrow');   // las flechas no se van a otro cajón mientras arma una carpeta
   if (view.mode === 'taller' && k === 'n') { LN.enfoca = true; view = { mode: 'cuaderno', drawer: null, slug: null, q: '' }; renderAll(); return true; }
   if (view.mode === 'taller') {
     const paso = k === 'k' || k === 'ArrowDown' ? 1 : k === 'j' || k === 'ArrowUp' ? -1 : 0, p = PZ.items[PZ.sel];
@@ -7028,8 +7096,9 @@ function lnDeHoy(lineas, usos, dia) {
 }
 /* /LN:MOTOR */
 
-const LN_CAJON = { cuaderno: { pend: 'archivo.lineas.pend', en: 'lineas', archivo: lnArchivo, leer: lnLeer, uno: 'una línea' },
-  comentarios: { pend: 'archivo.dichos.pend', en: 'dichos', archivo: l => cmArchivo(l), leer: (...a) => cmLeer(...a), uno: 'un comentario' } };
+const LN_CAJON = { cuaderno: { pend: 'archivo.lineas.pend', en: 'lineas', archivo: lnArchivo, leer: lnLeer, uno: 'una línea', falla: 'el cuaderno no llegó completo: ' },
+  comentarios: { pend: 'archivo.dichos.pend', en: 'dichos', archivo: l => cmArchivo(l), leer: (...a) => cmLeer(...a), uno: 'un comentario', falla: 'tus comentarios anotados no llegaron completos: ' },
+  carpetas: { pend: 'archivo.carpetas.pend', en: 'carpetas', archivo: l => cpArchivo(l), leer: (...a) => cpLeer(...a), uno: 'una carpeta', falla: 'tus carpetas no llegaron completas: ' } };
 const LN_BORR = 'archivo.lineas.borrador', LN_IDB = 'archivo.taller.textos';
 const LN = { sel: -1, edita: null, quitada: null, ya: new Map(), indice: null, cargando: null, aviso: '', subiendo: false, ver: 'todas' };
 const lnTodas = () => corpus?.lineas || [];
@@ -7048,7 +7117,7 @@ async function lnPull(repo, branch, tree, old, dir) {
       const lote = faltan.slice(i, i + GQL_BATCH), got = await lnTextos(repo, branch, lote.map(f => f.path));
       for (const f of lote) { const l = got[f.path] != null ? leer(f.path, got[f.path], f.sha) : prev.get(id(f)); if (l) out.push(l); }
     }
-  } catch (e) { console.warn('cuaderno', e); toast((dir === 'cuaderno' ? 'el cuaderno no llegó completo: ' : 'tus comentarios anotados no llegaron completos: ') + String(e.message || e).slice(0, 70), true); return old || []; }
+  } catch (e) { console.warn('cuaderno', e); toast(LN_CAJON[dir].falla + String(e.message || e).slice(0, 70), true); return old || []; }
   return lnFundir(out, corpus?.[en] || [], lnPend(dir), lnRecientes());   // lo de ahora y no `old`: pudo guardar una mientras esto viajaba
 }
 async function lnTextos(repo, branch, paths) {   // → { path: texto }, sólo los que llegaron enteros
@@ -7090,7 +7159,7 @@ async function lnSube() {
     }
     saveCorpusCache();
   } catch (e) { console.warn('cuaderno', e); LN.aviso = String(e.message || e).slice(0, 80); }
-  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista(); cmRefresca();
+  LN.subiendo = false; if (view.mode === 'cuaderno') lnLista(); cmRefresca(); cpSube();
 }
 window.addEventListener('online', () => lnSube());
 
@@ -7125,7 +7194,7 @@ function lnIndice() {
 }
 
 /* ── la sala ── */
-const pzPestañas = on => `<nav class="pz-tabs"><button type="button" class="${on === 'taller' ? 'on' : ''}" data-taller="1">Estante</button><button type="button" class="${on === 'cuaderno' ? 'on' : ''}" data-cuaderno="1">Cuaderno</button><button type="button" class="${on === 'comentarios' ? 'on' : ''}" data-comentarios="1">Lo que te dijeron</button></nav>`;
+const pzPestañas = on => `<nav class="pz-tabs"><button type="button" class="${on === 'taller' ? 'on' : ''}" data-taller="1">Estante</button><button type="button" class="${on === 'cuaderno' ? 'on' : ''}" data-cuaderno="1">Cuaderno</button><button type="button" class="${on === 'comentarios' ? 'on' : ''}" data-comentarios="1">Lo que te dijeron</button><button type="button" class="${on === 'carpetas' ? 'on' : ''}" data-carpetas="1">Carpetas</button></nav>`;
 function lnMarca(t, q) {
   const ws = new Set(pzPalabras(q)); if (!ws.size) return escapeHtml(t);
   return t.split(/([\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*)/u).map((s, i) => i % 2 && [...ws].some(w => pzNorm(s).startsWith(w)) ? `<mark>${escapeHtml(s)}</mark>` : escapeHtml(s)).join('');
@@ -7299,7 +7368,7 @@ function cmNuevo(quien, t, de) {
 function cmAccion(ac, id) {
   if (ac === 'devolver') { const l = CM.quitado; CM.quitado = null; if (l) { delete l.sha; cmGuarda(l); } cmRefresca(); return; }
   const l = cmDichos().find(x => x.id === id); if (!l) return;
-  if (ac === 'hecho') { const n = { ...l }; if (n.hecho) delete n.hecho; else n.hecho = 1; cmGuarda(n); }
+  if (ac === 'hecho') { const n = { ...l }; n.hecho = n.hecho ? 0 : 1; cmGuarda(n); }
   if (ac === 'quitar') { corpus.dichos = cmDichos().filter(x => x.id !== id); CM.quitado = l; lnPon({ op: 'del', id }, 'comentarios'); }
   if (ac === 'cambiar') {
     localStorage.setItem(CM_BORR, JSON.stringify({ id, quien: l.quien, t: l.t, de: l.de }));
@@ -7402,6 +7471,252 @@ document.addEventListener('click', e => {
   if ((el = q('[data-comentarios]'))) { view = { mode: 'comentarios', drawer: null, slug: null, q: '' }; renderAll(); }
 });
 /* FIN LO QUE TE DIJERON */
+
+/* ══════════════════════════════════════════════════════════════════════
+   LAS CARPETAS — piezas juntas para mandarlas: una postulación, el portafolio de un taller, un concurso.
+   Una carpeta = `carpetas/<id>.txt` en la bodega (nombre, tope de páginas, piezas en orden, qué piden), por la misma cola que
+   las líneas. No copia textos: apunta a las piezas y siempre lleva la última versión, hasta que él dice «la envié», y entonces
+   se queda con las que mandó. La hoja (`cpHoja`) es UNA y la usan las dos salidas, lo que se ve y el archivo de Word, así que
+   la cuenta de páginas habla del archivo que sale. Su editor sigue siendo Google Docs: aquí no se corrige ni una palabra.
+   ══════════════════════════════════════════════════════════════════════ */
+/* CP:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con PZ, LN y CM delante) */
+const CP_FORMA = { taller: 'Prosa a doble espacio, poemas a sencillo', doble: 'Todo a doble espacio', docs: 'Como en Google Docs, a 1,15' };
+const cpArchivo = c => `---\ntype: carpeta\nat: ${c.at}\nnombre: ${cmRaya(c.nombre)}\ntope: ${c.tope || ''}\nforma: ${c.forma}\nsalto: ${c.salto ? 1 : 0}\nenviada: ${c.enviada || ''}\n`
+  + c.piezas.map(p => `pieza: ${p.de} ${p.v || '-'} ${cmRaya(p.titulo)}`.trimEnd() + '\n').join('') + `---\n${c.t || ''}\n`;
+function cpLeer(path, raw, sha) {
+  const m = /^---\n([\s\S]*?)\n---\n?/.exec(raw = raw.replace(/\r/g, '')); if (!m || !/^type: carpeta$/m.test(m[1])) return null;
+  const de = k => cmRaya(new RegExp(`^${k}:(.*)$`, 'm').exec(m[1])?.[1]), tope = parseInt(de('tope'), 10);
+  return { id: path.split('/').pop().replace(/\.txt$/, ''), sha, at: de('at'), nombre: de('nombre'), tope: tope > 0 ? tope : 0, forma: CP_FORMA[de('forma')] ? de('forma') : 'taller',
+    salto: de('salto') === '0' ? 0 : 1, enviada: de('enviada'), t: raw.slice(m[0].length).replace(/\s+$/, ''),
+    piezas: [...m[1].matchAll(/^pieza: (\S+) (\S+)(?: (.*))?$/gm)].map(p => ({ de: p[1], v: p[2] === '-' ? '' : p[2], titulo: cmRaya(p[3]) })) };
+}
+/* El markdown de Google → renglones con su cursiva y su negrita: [{ runs: [{ t, b, i }], corte, h, li, hr }].
+   Mismas palabras que `pzRenglones`, pero sin tirar lo que él puso en cursiva. */
+function cpBloques(raw) {
+  const guarda = c => String.fromCharCode(0xE000 + c.charCodeAt(0)), suelta = s => s.replace(/[\uE000-\uE0FF]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xE000));
+  const src = String(raw).replace(/\r/g, '').replace(/^---\n[\s\S]*?\n---\n?/, '').replace(/^\[[^\]\n]+\]:\s*<?data:.*$/gm, '')
+    .replace(/\\([\\`*_{}[\]()#+\-.!~<>|&=$^"'])/g, (_, c) => guarda(c)).replace(/!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])/g, '')
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^)]*\))*\)/g, '$1').replace(/&nbsp;/g, ' ');
+  const out = [];
+  for (const parr of src.split(/\n(?:[ \t]*\n)+/)) {
+    let b = false, i = false, corte = out.length > 0;
+    for (const l of parr.split('\n')) {
+      if (!l.trim()) continue;
+      if (/^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(l)) { out.push({ runs: [], corte, hr: 1 }); corte = false; b = i = false; continue; }
+      const h = /^#{1,6}\s+/.test(l), li = /^\s*[*+-]\s+/.test(l), txt = l.replace(/^#{1,6}\s+/, '').replace(/^\s*[*+-]\s+/, '').replace(/\s+/g, ' ').trim();
+      const runs = [], mete = t => { if (!t) return; const u = runs[runs.length - 1]; if (u && u.b === b && u.i === i) u.t += t; else runs.push({ t, b, i }); };
+      let k = 0;
+      for (const m of txt.matchAll(/\*{1,3}|_{1,3}/g)) {
+        const a = txt[m.index - 1] || ' ', z = txt[m.index + m[0].length] || ' ', bajo = m[0][0] === '_';
+        if ((a === ' ' && z === ' ' && m.index > 0) || (bajo && /[\p{L}\p{N}]/u.test(a) && /[\p{L}\p{N}]/u.test(z))) continue;   // un asterisco suelto, un guion_bajo dentro de una palabra
+        mete(txt.slice(k, m.index)); k = m.index + m[0].length;
+        if (m[0].length > 1) b = b ? a === ' ' : z !== ' '; if (m[0].length !== 2) i = i ? a === ' ' : z !== ' ';
+      }
+      mete(txt.slice(k));
+      if (runs.length) out.push({ runs: runs.map(r => ({ ...r, t: suelta(r.t) })), corte, ...(h ? { h: 1 } : {}), ...(li ? { li: 1 } : {}) });
+      corte = false;
+    }
+  }
+  if (out[0]) out[0].corte = false;
+  return out;
+}
+/* La hoja: párrafos ya decididos (interlineado, sangría, salto), iguales para la pantalla y para Word. */
+function cpHoja(piezas, { forma, salto }) {
+  const out = [];
+  piezas.forEach((p, n) => {
+    const suelto = p.kind === 'poema' || p.kind === 'guion', esp = forma === 'docs' ? 1.15 : forma === 'taller' && suelto ? 1 : 2, sangra = forma === 'taller' && !suelto;
+    const mete = o => out.push({ runs: [], esp, n, ...o }), nada = () => mete({});
+    if (n && !salto) { nada(); nada(); }
+    const desde = out.length;
+    if (p.titulo) { mete({ runs: [{ t: p.titulo, b: false, i: false }] }); if (!sangra) nada(); }
+    for (const { corte, runs, h, li, hr } of p.bloques) {
+      if (corte && !sangra) nada();
+      mete({ runs: h ? runs.map(r => ({ ...r, b: true })) : runs, ...(hr ? { hr } : {}), ...(li ? { li } : {}), ...(sangra && !h && !li && !hr ? { sangra } : {}) });
+    }
+    if (n && salto && out[desde]) out[desde].salta = 1;
+  });
+  return out;
+}
+const cpX = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
+function cpDocx(hoja, forma) {   // → { ruta: xml }. Carta, márgenes de una pulgada, sin autor ni ningún otro dato suyo
+  const [letra, pt] = forma === 'docs' ? ['Arial', 22] : ['Times New Roman', 24], W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const P = hoja.map(p => `<w:p><w:pPr>${p.salta ? '<w:pageBreakBefore/>' : ''}${p.hr ? '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="888888"/></w:pBdr>' : ''}<w:spacing w:before="0" w:after="0" w:line="${Math.round(240 * p.esp)}" w:lineRule="auto"/>${p.li ? '<w:ind w:left="720" w:hanging="360"/>' : p.sangra ? '<w:ind w:firstLine="720"/>' : ''}</w:pPr>`
+    + (p.li ? '<w:r><w:t>•</w:t></w:r><w:r><w:tab/></w:r>' : '') + p.runs.map(r => `<w:r>${r.b || r.i ? `<w:rPr>${r.b ? '<w:b/>' : ''}${r.i ? '<w:i/>' : ''}</w:rPr>` : ''}<w:t xml:space="preserve">${cpX(r.t)}</w:t></w:r>`).join('') + '</w:p>').join('');
+  return {
+    '[Content_Types].xml': H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+    '_rels/.rels': H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/_rels/document.xml.rels': H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'word/styles.xml': H + `<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${letra}" w:hAnsi="${letra}" w:cs="${letra}" w:eastAsia="${letra}"/><w:sz w:val="${pt}"/><w:szCs w:val="${pt}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`,
+    'word/document.xml': H + `<w:document ${W}><w:body>${P}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+  };
+}
+function cpZip(files) {   // un zip sin comprimir: lo mínimo que Word y Google Docs abren
+  const enc = new TextEncoder(), tabla = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = d => { let c = 0xFFFFFFFF; for (const x of d) c = tabla[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const n = (v, b) => Array.from({ length: b }, (_, i) => (v >>> (8 * i)) & 255), trozos = [], indice = []; let pos = 0;
+  for (const [ruta, txt] of Object.entries(files)) {
+    const nom = enc.encode(ruta), d = enc.encode(txt), cab = [...n(20, 2), ...n(0x800, 2), ...n(0, 2), ...n(0, 2), ...n(0x21, 2), ...n(crc(d), 4), ...n(d.length, 4), ...n(d.length, 4), ...n(nom.length, 2), ...n(0, 2)];
+    indice.push(Uint8Array.from([0x50, 0x4B, 1, 2, ...n(20, 2), ...cab, ...n(0, 2), ...n(0, 2), ...n(0, 2), ...n(0, 4), ...n(pos, 4), ...nom]));
+    trozos.push(Uint8Array.from([0x50, 0x4B, 3, 4, ...cab, ...nom]), d); pos += 30 + nom.length + d.length;
+  }
+  const dir = indice.reduce((s, x) => s + x.length, 0), todo = [...trozos, ...indice, Uint8Array.from([0x50, 0x4B, 5, 6, ...n(0, 4), ...n(indice.length, 2), ...n(indice.length, 2), ...n(dir, 4), ...n(pos, 4), ...n(0, 2)])];
+  const out = new Uint8Array(pos + dir + 22); let q = 0; for (const x of todo) { out.set(x, q); q += x.length; } return out;
+}
+/* qué versión lleva cada pieza: la última que esté entera; si la carpeta ya salió, la que mandó */
+function cpVersion(item, enviada, vs) {
+  if (enviada && item.v) return vs.find(v => v.p === item.v) || { p: item.v, at: '' };
+  return vs.find(v => !v.part) || vs[0] || null;
+}
+const cpCuenta = (n, tope) => !tope ? `${n} ${n === 1 ? 'página' : 'páginas'}` : `${n} de ${tope} páginas` + (n > tope ? `, ${n - tope === 1 ? 'te sobra 1' : 'te sobran ' + (n - tope)}` : '');
+/* /CP:MOTOR */
+
+const CP = { turno: 0, crudos: new Map(), quitada: null, q: '', luego: 0, hoja: null, esc: 0 };
+const cpTodas = () => corpus?.carpetas || [];
+const cpUna = () => cpTodas().find(c => c.id === view.carpeta);
+const cpAhora = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+/* se guarda aquí en cada tecla y sube cuando para: una carpeta se retoca mucho, y cada subida es un commit en la bodega */
+function cpGuarda(c) {
+  corpus.carpetas = [c, ...cpTodas().filter(x => x.id !== c.id)].sort((a, b) => b.at.localeCompare(a.at));
+  lnPendGuarda([...lnPend('carpetas').filter(x => x.id !== c.id), { op: 'put', id: c.id, l: { ...c } }], 'carpetas');
+  LN.ya.set(c.id, Date.now()); saveCorpusCache(); clearTimeout(CP.luego); CP.luego = setTimeout(lnSube, 2500); cpSube();
+}
+const cpCambia = (id, fn) => { const c = cpTodas().find(x => x.id === id); if (!c) return; const n = { ...c, piezas: c.piezas.map(p => ({ ...p })) }; fn(n); cpGuarda(n); };
+const cpVs = de => { const p = pzPorDoc(de); return p ? pzVersiones(p, pzIdx().docs) : []; };
+function cpSube() {
+  const e = document.getElementById('cp-sube'); if (!e) return;
+  const falta = lnPend('carpetas').some(o => o.id === view.carpeta); e.textContent = falta ? (LN.aviso ? 'sin subir, guardada aquí' : 'subiendo') : ''; e.title = LN.aviso;
+}
+async function cpCrudo(path) { if (!CP.crudos.has(path)) CP.crudos.set(path, await pzCrudo(path)); return CP.crudos.get(path); }
+function cpAbrir(id) { CP.q = ''; view = { mode: 'carpeta', carpeta: id, drawer: null, slug: null, q: '' }; renderAll(); }
+
+/* ── todas ── */
+function renderCarpetas(root) {
+  const L = cpTodas(); document.getElementById('current-view').textContent = 'Carpetas';
+  document.getElementById('view-meta').innerHTML = `<b>${L.length}</b> ${L.length === 1 ? 'carpeta' : 'carpetas'}`;
+  root.innerHTML = `${pzPestañas('carpetas')}<form class="ln-pon" id="cp-nueva"><textarea rows="1" placeholder="Una carpeta nueva" aria-label="Nombre de una carpeta nueva" spellcheck="false"></textarea><button type="submit" class="btn pri">Crear</button></form>
+    ${CP.quitada ? '<div class="ln-quit">Carpeta quitada. <button type="button" data-cp-ac="devolver">Devolverla</button></div>' : ''}
+    ${L.map(c => { const w = c.piezas.reduce((s, p) => s + (cpVersion(p, c.enviada, cpVs(p.de))?.w || 0), 0);
+      return `<div class="row pz-fila" data-carpeta="${escapeHtml(c.id)}" style="--h:${PANO.hue('taller')};--hi:${PANO.ink('taller')}"><div class="rtop"><h3>${escapeHtml(c.nombre)}</h3>${c.enviada ? `<span class="end"><span class="sello">enviada</span></span>` : ''}</div>
+        <div class="rfoot"><span>${pzCuantos(c.piezas.length, 'pieza', 'piezas')}</span><span class="sp">·</span><span>${pzCuantos(w, 'palabra', 'palabras')}</span>${c.tope ? `<span class="sp">·</span><span>hasta ${pzCuantos(c.tope, 'página', 'páginas')}</span>` : ''}${c.enviada ? `<span class="sp">·</span><span>${escapeHtml(pzFecha(c.enviada.slice(0, 10)))}</span>` : ''}</div></div>`; }).join('')
+      || '<p class="pz-nota cp-nota">Junta aquí las piezas que vas a mandar a una postulación, un portafolio o un concurso. La carpeta cuenta las páginas y te da un solo archivo.</p>'}`;
+  document.getElementById('side').innerHTML = '';
+  const f = document.getElementById('cp-nueva'), t = f.querySelector('textarea');
+  const crea = () => { const nombre = cmRaya(t.value); if (!nombre || !corpus) { t.focus(); return; } const at = cpAhora(), id = at.replace(/[-:]/g, '') + '-' + Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+    cpGuarda({ id, at, nombre, tope: 0, forma: 'taller', salto: 1, enviada: '', t: '', piezas: [] }); cpAbrir(id); };
+  f.addEventListener('submit', e => { e.preventDefault(); crea(); });
+  t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); crea(); } if (e.key === 'Escape') { e.preventDefault(); t.blur(); } });
+  document.getElementById('pkeys').innerHTML = '<kbd>n</kbd> carpeta nueva · <kbd>esc</kbd> a Hoy';
+}
+
+/* ── una ── */
+function renderCarpeta(root) {
+  const c = cpUna(); if (!c) { view = { mode: 'carpetas', drawer: null, slug: null, q: '' }; renderCarpetas(root); return; }
+  const no = c.enviada ? ' disabled' : ''; document.getElementById('current-view').textContent = 'Carpeta';
+  root.innerHTML = `<div class="cp" style="--h:${PANO.hue('taller')};--hi:${PANO.ink('taller')}"><div class="cp-izq"><a class="back-btn" data-carpetas="1">← a las carpetas</a>
+    ${c.enviada ? `<p class="cp-enviada">Enviada el ${escapeHtml(pzFecha(c.enviada.slice(0, 10)))}. Guarda las versiones que mandaste, aunque sigas cambiando las piezas.</p>` : ''}
+    <input id="cp-nombre" class="cp-nombre" aria-label="Nombre de la carpeta" autocomplete="off" value="${escapeHtml(c.nombre)}"${no}>
+    <textarea id="cp-piden" rows="2" placeholder="Qué piden: páginas, género, fecha, qué más hay que mandar" aria-label="Qué piden" spellcheck="false"${no}>${escapeHtml(c.t)}</textarea>
+    <div class="cp-reglas"><label>Hasta <input id="cp-tope" type="number" min="0" max="999" inputmode="numeric" placeholder="–" value="${c.tope || ''}"${no}> páginas</label>
+      <label class="cp-ancha">Formato <select id="cp-forma"${no}>${Object.entries(CP_FORMA).map(([k, v]) => `<option value="${k}"${k === c.forma ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('')}</select></label>
+      <label><input id="cp-salto" type="checkbox"${c.salto ? ' checked' : ''}${no}> Cada pieza en página nueva</label></div>
+    <div id="cp-piezas"></div>
+    ${c.enviada ? '' : `<div class="cp-suma"><input id="cp-q" placeholder="Añadir una pieza: busca por título" aria-label="Añadir una pieza" autocomplete="off" value="${escapeHtml(CP.q)}"><div id="cp-hay"></div></div>`}
+    <div class="cp-acc"><button type="button" class="btn pri" data-cp-ac="baja">Descargar para Google Docs o Word</button><button type="button" class="btn" data-cp-ac="${c.enviada ? 'reabrir' : 'enviada'}">${c.enviada ? 'Volver a abrirla' : 'Ya la envié'}</button><button type="button" class="btn" data-cp-ac="quitar">Quitar la carpeta</button><span id="cp-sube" class="ln-sube"></span></div>
+    <p class="cp-ojo">El texto es el de anoche. Lo centrado, las imágenes y los renglones en blanco de más no llegan aquí: revísalo en Google Docs antes de mandarlo.</p></div>
+    <div class="cp-der"><div id="cp-cuenta" class="cp-cuenta" aria-live="polite"></div><div id="cp-tira" class="cp-tira" tabindex="0" aria-label="Las páginas"></div></div></div>`;
+  const $ = id => document.getElementById(id), calla = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); } };
+  root.querySelectorAll('.cp input,.cp textarea,.cp select').forEach(e => e.addEventListener('keydown', calla));
+  const alto = () => { const t = $('cp-piden'); t.style.height = 'auto'; t.style.height = Math.min(240, t.scrollHeight) + 'px'; }; alto();
+  $('cp-nombre').addEventListener('input', e => { const v = cmRaya(e.target.value); if (v) { cpCambia(c.id, n => { n.nombre = v; }); } });
+  $('cp-nombre').addEventListener('change', e => { e.target.value = cpUna()?.nombre || ''; });
+  $('cp-piden').addEventListener('input', e => { alto(); cpCambia(c.id, n => { n.t = e.target.value.replace(/\s+$/, ''); }); });
+  $('cp-tope').addEventListener('input', e => { cpCambia(c.id, n => { n.tope = Math.max(0, Math.min(999, parseInt(e.target.value, 10) || 0)); }); cpMide(); });
+  $('cp-forma').addEventListener('change', e => { cpCambia(c.id, n => { n.forma = e.target.value; }); cpPapel(); });
+  $('cp-salto').addEventListener('change', e => { cpCambia(c.id, n => { n.salto = e.target.checked ? 1 : 0; }); cpPapel(); });
+  $('cp-q')?.addEventListener('input', e => { CP.q = e.target.value; cpHay(); });
+  $('cp-piezas').addEventListener('input', e => { const i = e.target.dataset.cpTit; if (i != null) { cpCambia(c.id, n => { n.piezas[i].titulo = cmRaya(e.target.value); }); clearTimeout(CP.esc); CP.esc = setTimeout(cpPapel, 300); } });
+  $('cp-piezas').addEventListener('keydown', e => { if (e.target.dataset.cpTit != null) calla(e); });
+  $('pkeys').innerHTML = '<kbd>esc</kbd> a las carpetas'; cpPiezas(); cpHay(); cpSube(); cpPapel();
+}
+function cpPiezas() {
+  const c = cpUna(), caja = document.getElementById('cp-piezas'); if (!c || !caja) return;
+  const w = c.piezas.reduce((s, p) => s + (cpVersion(p, c.enviada, cpVs(p.de))?.w || 0), 0);
+  document.getElementById('view-meta').innerHTML = `${pzCuantos(c.piezas.length, 'pieza', 'piezas')} · <b>${fmtNum(w)}</b> palabras`;
+  caja.innerHTML = c.piezas.length ? `<ol class="cp-lista">${c.piezas.map((it, i) => { const p = pzPorDoc(it.de), v = cpVersion(it, c.enviada, cpVs(it.de));
+    return `<li><div class="cp-t">${p ? `<a data-pieza="${escapeHtml(it.de)}">${escapeHtml(p.title)}</a>` : '<span>Una pieza que ya no está en el estante</span>'}
+      <small><span data-cp-pag="${i}"></span>${p ? `<span>${escapeHtml(PZ_UNA[p.kind] || p.kind)}</span>` : ''}${v?.at ? `<span>versión del ${escapeHtml(pzFecha(v.at))}</span>` : ''}${p?.private ? '<span class="priv">privado</span>' : ''}</small>
+      ${c.enviada ? (it.titulo ? `<small>${escapeHtml(it.titulo)}</small>` : '') : `<input data-cp-tit="${i}" placeholder="Título, si el texto no lo trae" aria-label="Título en la hoja" autocomplete="off" value="${escapeHtml(it.titulo)}">`}</div>
+      ${c.enviada ? '' : `<div class="cp-mueve"><button type="button" data-cp-mueve="-1" data-i="${i}" aria-label="Subir"${i ? '' : ' disabled'}>↑</button><button type="button" data-cp-mueve="1" data-i="${i}" aria-label="Bajar"${i < c.piezas.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-cp-mueve="0" data-i="${i}" aria-label="Quitar de la carpeta">×</button></div>`}</li>`; }).join('')}</ol>` : '<p class="pz-nota cp-nota">Todavía no hay piezas aquí.</p>';
+}
+function cpHay() {
+  const c = cpUna(), caja = document.getElementById('cp-hay'); if (!c || !caja) return;
+  const toks = pzPalabras(CP.q), ya = new Set(c.piezas.map(p => pzPorDoc(p.de)?.id));
+  const L = toks.length ? pzAll().filter(p => !ya.has(p.id) && (k => toks.every(w => k.includes(' ' + w)))(' ' + pzPalabras(p.title).join(' '))).slice(0, 8) : [];
+  caja.innerHTML = L.map(p => `<button type="button" data-cp-suma="${escapeHtml(p.id)}"><b>${escapeHtml(p.title)}</b><em>${escapeHtml(PZ_UNA[p.kind] || p.kind)}, ${pzCuantos(p.words, 'palabra', 'palabras')}</em></button>`).join('') || (toks.length ? '<p class="pz-nota cp-nota">Ninguna pieza se llama así.</p>' : '');
+}
+/* ── el papel: la hoja entera corre por columnas del tamaño de una página carta, así que las páginas las cuenta el navegador ── */
+const CP_PAG = 816, CP_AIRE = 28;
+async function cpPapel() {
+  const c = cpUna(), tira = document.getElementById('cp-tira'), mio = ++CP.turno; if (!c || !tira) return;
+  const vivo = () => mio === CP.turno && tira.isConnected; CP.hoja = null;
+  if (!c.piezas.length) { tira.innerHTML = ''; cpMide(); return; }
+  try {
+    const T = await Promise.all(c.piezas.map(async it => { const v = cpVersion(it, c.enviada, cpVs(it.de)); return { titulo: it.titulo, kind: pzPorDoc(it.de)?.kind || '', bloques: v ? cpBloques(await cpCrudo(v.p)) : [] }; }));
+    if (!vivo()) return;
+    const hoja = cpHoja(T, c), docs = c.forma === 'docs'; let n = -1;
+    tira.innerHTML = `<div class="cp-rollo"><div class="cp-fondo"></div><div class="cp-flujo" style="font:${docs ? '14.667px Arial' : "16px 'Times New Roman'"}, serif">${hoja.map(p => { const ini = p.n !== n; n = p.n;
+      return `<p${ini ? ` data-ini="${n}"` : ''} class="${p.salta ? 'salta ' : ''}${p.li ? 'li ' : p.sangra ? 'sangra ' : ''}${p.hr ? 'raya' : ''}" style="line-height:${(1.149 * p.esp).toFixed(4)}">${p.li ? '<i class="punto">•</i>' : ''}${p.runs.map(r => { const t = escapeHtml(r.t), k = r.i ? `<em>${t}</em>` : t; return r.b ? `<strong>${k}</strong>` : k; }).join('') || '<br>'}</p>`; }).join('')}<i class="cp-fin"></i></div></div>`;
+    CP.hoja = hoja; cpMide();
+  } catch (e) { if (vivo()) { tira.innerHTML = `<p class="pz-nota cp-nota">No pude traer los textos (${escapeHtml(String(e.message || e))}). <button type="button" class="btn" data-cp-ac="otra">Probar otra vez</button></p>`; cpMide(); } }
+}
+function cpMide() {
+  const c = cpUna(), cta = document.getElementById('cp-cuenta'), tira = document.getElementById('cp-tira'), fl = tira?.querySelector('.cp-flujo'); if (!c || !cta) return;
+  if (!fl || !CP.hoja) { cta.textContent = c.piezas.length ? 'contando las páginas…' : ''; cta.className = 'cp-cuenta'; return; }
+  const paso = CP_PAG + CP_AIRE, pag = e => Math.floor((e.offsetLeft + 1) / paso) + 1, total = pag(fl.querySelector('.cp-fin'));
+  const s = Math.min(.66, (tira.clientWidth - 4) / CP_PAG), rollo = tira.querySelector('.cp-rollo');
+  rollo.style.width = (total * paso - CP_AIRE) * s + 'px'; rollo.style.height = 1056 * s + 'px'; rollo.style.setProperty('--s', s);
+  tira.querySelector('.cp-fondo').innerHTML = Array.from({ length: total }, (_, i) => `<div class="cp-hoja${c.tope && i >= c.tope ? ' sobra' : ''}" style="left:${i * paso}px"><span>${i + 1}</span></div>`).join('');
+  cta.textContent = cpCuenta(total, c.tope); cta.className = 'cp-cuenta' + (c.tope && total > c.tope ? ' pasa' : '');
+  const ini = [...fl.querySelectorAll('[data-ini]')], P = [...fl.children];
+  ini.forEach((e, k) => { const sig = ini[k + 1], ult = sig ? P[P.indexOf(sig) - 1] : fl.querySelector('.cp-fin'), a = pag(e), r = ult.getClientRects(), z = sig ? Math.max(a, Math.floor(((r[r.length - 1].left - fl.getBoundingClientRect().left) / s + 1) / paso) + 1) : total;
+    const m = document.querySelector(`[data-cp-pag="${e.dataset.ini}"]`); if (m) m.textContent = a === z ? `página ${a}` : `páginas ${a} a ${z}`; });
+}
+window.addEventListener('resize', () => { if (view.mode === 'carpeta') cpMide(); });
+function cpBaja() {
+  const c = cpUna(); if (!c || !CP.hoja) { toast('la carpeta todavía no tiene texto.'); return; }
+  const url = URL.createObjectURL(new Blob([cpZip(cpDocx(CP.hoja, c.forma))], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })), a = document.createElement('a');
+  a.href = url; a.download = (c.nombre.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'carpeta') + '.docx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function cpDePieza(p) {   // en la página de una pieza: en qué carpetas está, y las que siguen abiertas para sumarla
+  const L = cpTodas(), en = L.filter(c => c.piezas.some(x => p.docs.includes(x.de))), abiertas = L.filter(c => !c.enviada && !en.includes(c)); if (!en.length && !abiertas.length) return '';
+  return `<section><span class="lbl">Carpetas</span>${en.map(c => `<div class="jx-kin" data-carpeta="${escapeHtml(c.id)}"><b>${escapeHtml(c.nombre)}</b><em>${c.enviada ? 'enviada el ' + escapeHtml(pzFecha(c.enviada.slice(0, 10))) : 'está aquí'}</em></div>`).join('')}${abiertas.map(c => `<div class="jx-kin"><b>${escapeHtml(c.nombre)}</b><button type="button" class="ln-guarda" data-cp-suma="${escapeHtml(p.id)}" data-a="${escapeHtml(c.id)}">añadirla</button></div>`).join('')}</section>`;
+}
+function cpAccion(ac) {
+  const c = cpUna();
+  if (ac === 'devolver') { const x = CP.quitada; CP.quitada = null; if (x) { delete x.sha; cpGuarda(x); } renderAll(); return; }
+  if (ac === 'baja') { cpBaja(); return; }
+  if (ac === 'otra') { cpPapel(); return; }
+  if (!c) return;
+  if (ac === 'enviada') {
+    if (!c.piezas.length) { toast('la carpeta está vacía.'); return; }
+    cpCambia(c.id, n => { n.enviada = cpAhora(); n.piezas.forEach(p => { p.v = cpVersion(p, '', cpVs(p.de))?.p || ''; }); }); }
+  if (ac === 'reabrir') cpCambia(c.id, n => { n.enviada = ''; n.piezas.forEach(p => { p.v = ''; }); });
+  if (ac === 'quitar') { corpus.carpetas = cpTodas().filter(x => x.id !== c.id); CP.quitada = c; clearTimeout(CP.luego); lnPon({ op: 'del', id: c.id }, 'carpetas'); view = { mode: 'carpetas', drawer: null, slug: null, q: '' }; }
+  renderAll();
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest?.(s); let el;
+  if ((el = q('[data-cp-ac]'))) { cpAccion(el.dataset.cpAc); return; }
+  if ((el = q('[data-cp-suma]'))) {
+    const id = el.dataset.a || view.carpeta, de = el.dataset.cpSuma; cpCambia(id, n => { if (!n.piezas.some(p => p.de === de)) n.piezas.push({ de, v: '', titulo: '' }); });
+    if (view.mode === 'carpeta') { CP.q = ''; const i = document.getElementById('cp-q'); if (i) { i.value = ''; i.focus(); } cpHay(); cpPiezas(); cpPapel(); } else { const s = document.createElement('em'); s.textContent = 'añadida'; el.replaceWith(s); } return; }
+  if ((el = q('[data-cp-mueve]'))) {
+    const i = +el.dataset.i, d = +el.dataset.cpMueve; cpCambia(view.carpeta, n => { const [x] = n.piezas.splice(i, 1); if (d) n.piezas.splice(i + d, 0, x); });
+    cpPiezas(); cpHay(); cpPapel(); if (d) document.querySelector(`[data-cp-mueve="${d}"][data-i="${i + d}"]:not(:disabled)`)?.focus(); return; }
+  if ((el = q('[data-carpetas]'))) { view = { mode: 'carpetas', drawer: null, slug: null, q: '' }; renderAll(); return; }
+  if ((el = q('[data-carpeta]'))) cpAbrir(el.dataset.carpeta);
+});
+/* FIN LAS CARPETAS */
 
 const CORPUS_STALE_MS = 30 * 60 * 1000;   // auto-refresh the bodega when the cache is older than 30 min
 async function initArchivo() {
