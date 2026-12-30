@@ -82,6 +82,7 @@ const seams = {
   'pull-carries-the-lines': /corpus = \{ fetchedAt:[^}]*\blineas\b[^}]*\}/, 'failed-pull-keeps-the-lines': /el cuaderno no llegó completo[^\n]*return old \|\| \[\];/,
   'renders-notebook': /view\.mode === 'cuaderno'\) \{ renderCuaderno\(root\); return; \}/, 'unsent-lines-retried-on-open': /pzEnlace\(\); lnSube\(\);/,
   'queue-written-before-sending': /function lnPon\(o\) \{ lnPendGuarda\([^\n]*saveCorpusCache\(\); lnSube\(\); \}/,
+  'a-draft-cut-short-is-fetched-whole': /for \(const p of faltan\) if \(typeof tengo\[p\] !== 'string'\)[^\n]*\n\s*try \{ tengo\[p\] = await pzCrudo\(p\);/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
 const missing = Object.keys(seams).filter(k => !seams[k].test(SRC));

@@ -6681,13 +6681,16 @@ async function pzPull(repo, f, old) {
     return { sha: f.sha, data };
   } catch (e) { console.warn('taller', e); toast('el estante del taller no llegó: ' + String(e.message || e).slice(0, 80), true); return old; }
 }
-async function pzTexto(path) {
-  if (PZ.textos.has(path)) return PZ.textos.get(path);
+async function pzCrudo(path) {
   const pat = state.settings.sync.githubPat;
   const res = await fetch(`https://api.github.com/repos/${state.corpus.repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(state.corpus.branch)}`,
     { headers: { 'Accept': 'application/vnd.github.raw+json', ...(pat ? { 'Authorization': `Bearer ${pat}` } : {}) } });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
-  const r = pzRenglones(await res.text());
+  return res.text();
+}
+async function pzTexto(path) {
+  if (PZ.textos.has(path)) return PZ.textos.get(path);
+  const r = pzRenglones(await pzCrudo(path));
   PZ.textos.set(path, r); return r;
 }
 
@@ -7060,6 +7063,8 @@ function lnIndice() {
       LN.trae = `trayendo tus borradores… ${i} de ${faltan.length}`; lnVista();
       Object.assign(tengo, await lnTextos(state.corpus.repo, state.corpus.branch, faltan.slice(i, i + GQL_BATCH)));
     }
+    for (const p of faltan) if (typeof tengo[p] !== 'string')   // GraphQL corta los textos de más de medio mega; por la otra puerta llegan enteros
+      try { tengo[p] = await pzCrudo(p); } catch (e) { console.warn('taller', p, e); }
     const sobra = new Set(quiero); tengo = Object.fromEntries(Object.entries(tengo).filter(([k]) => sobra.has(k)));
     if (faltan.length) lnIdb('readwrite', tengo).catch(e => console.warn('taller textos', e));
     let mudas = 0; const I = [];
