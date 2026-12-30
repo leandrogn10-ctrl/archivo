@@ -133,7 +133,7 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   14 land exactly on it, and the one count he had typed off the limit (53) matches, so `qpCuenta` counts as Google does; keep it so.
   Two tries under one question are not added up (the last one counts); a paragraph he taps does not count (per browser). Page limits are
   shown and never judged. The whole paper is never «over» when only its heading, notes and sources put it there. Known limits: an
-  assignment has to wait for the piece, which reaches the shelf the night after the Doc is made; Canvas prompts are not fetched.
+  assignment has to wait for the piece (a new Doc opens from the shelf's strip on his Mac); Canvas prompts are not fetched.
   Pinned in `test-taller.js` (`QP:MOTOR`).
 - **Lo que repites** (`/* LO QUE REPITES`, `PZ.modo` `repite`, key `r`, poems and stories only) — the words of this piece that already
   sit in three or more of the others, or three times here, and the lines where. It is a count and never a reproach: a word he says is on
@@ -142,6 +142,17 @@ títulos reales del archivo y este repo es PÚBLICO. Están en local, en la rama
   (`rpUnicos` drops lines already seen); pieces are counted, not times, so a refrain does not win. Only each piece's latest version is
   read. `rpRaiz` groups by spelling (star/stare apart, die/died not joined): what is shown is always his own word. Pinned in
   `test-taller.js` (`RP:MOTOR`).
+- **La de ahora** (`/* LA DE AHORA`, `AH:MOTOR`) — a Doc's text as it stands this minute, without waiting for the night run. The page
+  asks the helper on his Mac (`POST /taller/ahora`, narrow token), which runs the archivero's `ahora.py`: read-only, one Doc at a time,
+  never one in Privado. The text goes where the pasted one goes (`OD.pegado`, plus `doc` and `visto`), so all the ways to read a piece
+  use it, and it is never stored: drafts are still saved only by the night run. On the phone, or with the Mac asleep, the page says so
+  and opens the paste box. The shelf's strip «Lo que tocaste estos días» lists Docs from the last days that are not here as they stand
+  (at most one question every 10 min; silent without the Mac). A Doc the shelf does not have opens as a piece with `nueva`: only its
+  name, date and kind are kept (`archivo.taller.nuevas`, per browser), and it stops being new by itself once the night run shelves
+  that Doc, under the same id. The night run skips scraps and what it does not judge his writing, so some never arrive and stay new
+  until he removes them. A wait belongs to ONE piece (`AH.trae` is an id): as a plain flag, the piece he moved to said «trayéndola»
+  forever. Compare a Doc with its `mod` as well as its last draft, or a change that left no new version shows for ever.
+  Pinned in `test-taller.js` (`AH:MOTOR`); the Mac's half in the archivero's `test_ahora.py` and the helper's `test_taller_ahora.py`.
 - **Research mode** (Max path only): the desk sends `tools:'corpus'`; the helper gives the model READ-ONLY
   Grep/Glob/Read over `~/Projects/archivo-corpus` (textos/ included) in a `--restricted` sandbox — its canary is
   `~/.leandro-os/test_archivero_sandbox.py`, re-run it after any Claude Code upgrade. The seeded fichas stay (the

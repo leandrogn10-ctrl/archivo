@@ -19,7 +19,9 @@ function load(src) {
   if (k < j || l < k || src.indexOf('/* QP:MOTOR', k + 1) > 0) throw new Error('QP:MOTOR must appear exactly once, after OD:MOTOR');
   const m = src.indexOf('/* RP:MOTOR'), n = src.indexOf('/* /RP:MOTOR */');
   if (m < l || n < m || src.indexOf('/* RP:MOTOR', m + 1) > 0) throw new Error('RP:MOTOR must appear exactly once, after QP:MOTOR');
-  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + src.slice(k, l) + src.slice(m, n) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces,qpTopes,qpElige,qpCuenta,qpLargo,qpPartes,qpVa,qpCuerpo,qpCosas,qpArchivo,qpLeer,qpPasa,rpRaiz,rpVale,rpCuenta,rpRepite,rpTodas,rpUnicos,rpTrozos,rpPedazo};', ctx);
+  const o = src.indexOf('/* AH:MOTOR'), q = src.indexOf('/* /AH:MOTOR */');
+  if (o < n || q < o || src.indexOf('/* AH:MOTOR', o + 1) > 0) throw new Error('AH:MOTOR must appear exactly once, after RP:MOTOR');
+  vm.runInContext(src.slice(a, b) + src.slice(c, d) + src.slice(e, f) + src.slice(g, h) + src.slice(i, j) + src.slice(k, l) + src.slice(m, n) + src.slice(o, q) + '\nthis.api={pzLimpio,pzRenglones,pzAlinear,pzPalabraAPalabra,pzCortes,pzVersiones,lnArchivo,lnLeer,lnFundir,lnClave,lnPasajes,lnBuscar,lnDeHoy,cmArchivo,cmLeer,cmLista,cmFiltra,cmGente,cpArchivo,cpLeer,cpBloques,cpHoja,cpDocx,cpZip,cpVersion,cpCuenta,odIdioma,odVoz,odCorta,odJunta,odFrases,odDonde,odEntera,odSegundos,odVoces,qpTopes,qpElige,qpCuenta,qpLargo,qpPartes,qpVa,qpCuerpo,qpCosas,qpArchivo,qpLeer,qpPasa,rpRaiz,rpVale,rpCuenta,rpRepite,rpTodas,rpUnicos,rpTrozos,rpPedazo,ahFaltan,ahMezcla,ahQueEs};', ctx);
   return ctx.api;
 }
 const POEMA1 = '---\ntitle: x\nsource: y\n---\n\nThe kettle hums in blue\nand nobody comes to the door\n\nI counted seven spoons\nthe moon is a borrowed coat\n';
@@ -194,6 +196,22 @@ function run(api) {
   ok('no-letter-lost', api.rpTrozos(linea).map(x => x[0]).join('') === linea && api.rpTrozos(linea).filter(x => x[1] === 'salt').length === 2);
   const larga = 'river '.repeat(60) + 'the kettle sang ' + 'river '.repeat(60), pd = api.rpPedazo(larga, 'kettl');
   ok('a-long-line-keeps-its-word', /kettle/.test(pd) && pd.length < 170 && api.rpPedazo('a short kettle', 'kettl') === 'a short kettle');
+  // — today's text
+  const est = { docs: { uno: { name: 'Uno', drafts: [{ at: '2026-03-02T10:00:00' }, { at: '2026-03-01T10:00:00' }] }, dos: { name: 'Dos', mod: '2026-03-05T09:00:00.000Z', drafts: [{ at: '2026-03-01T10:00:00' }] }, dia: { name: 'Dia', drafts: [{ at: '2026-03-04' }] } },
+    pieces: [{ id: 'uno', kind: 'poema', docs: ['uno'], last: '2026-03-02T10:00:00' }, { id: 'dos', kind: 'ensayo', docs: ['dos'], last: '2026-03-01T10:00:00' }] };
+  const fa = (at, id, fuera) => api.ahFaltan([{ id, name: 'n', at }], est.docs, fuera);
+  ok('a-touched-doc-shows', fa('2026-03-02T11:00:00', 'uno').length === 1 && fa('2026-03-02T11:00:00', 'uno')[0].nueva === false && fa('2026-03-02T11:00:00', 'nuevo')[0]?.nueva === true);
+  ok('what-is-saved-does-not-show', fa('2026-03-02T10:00:40', 'uno').length === 0 && fa('2026-03-01T12:00:00', 'uno').length === 0);
+  ok('the-night-looked-and-found-nothing-new', fa('2026-03-05T09:00:00', 'dos').length === 0 && fa('2026-03-05T10:00:00', 'dos').length === 1);
+  ok('a-date-without-hour-is-the-whole-day', fa('2026-03-04T15:00:00', 'dia').length === 0);
+  ok('not-a-piece-stays-out', fa('2026-03-02T11:00:00', 'uno', new Set(['uno'])).length === 0);
+  const antes = JSON.stringify(est), me = api.ahMezcla(est, [{ id: 'nuevo', name: 'Nuevo', at: '2026-03-06T10:00:00', kind: 'cuento', w: 9 }]);
+  ok('a-new-doc-is-a-piece', me.pieces[0]?.id === 'nuevo' && me.pieces[0].kind === 'cuento' && me.pieces[0].nueva === 1 && me.docs.nuevo?.name === 'Nuevo' && me.pieces.length === 3);
+  ok('the-shelf-itself-is-not-touched', JSON.stringify(est) === antes);
+  ok('once-saved-it-stops-being-new', api.ahMezcla(est, [{ id: 'uno', name: 'Uno', at: '2026-03-06T10:00:00' }]) === est);
+  const ren = (n, t) => Array.from({ length: n }, () => ({ t }));
+  ok('verse-or-prose', api.ahQueEs(ren(8, 'the kettle hums in blue')) === 'poema' && api.ahQueEs(ren(8, 'The city of Vell built nine bridges in ten years, and its mayor never crossed a single one of them.')) === 'ensayo');
+  ok('a-scrap-is-not-a-poem', api.ahQueEs(ren(6, 'forty spoons')) === 'personal' && api.ahQueEs(ren(2, 'the kettle hums in blue and nobody comes to the door this evening')) === 'personal');
   return bad;
 }
 const live = run(load(SRC));
@@ -220,7 +238,10 @@ const seams = {
   'assignments-are-pulled': /lnPull\(repo, branch, tree\.tree \|\| \[\], corpus\?\.consignas, 'consignas'\)/, 'assignments-are-kept': /comentarios, carpetas, consignas \};/,
   'an-upload-never-repaints-what-he-is-typing': /function qpSube\(\) \{[^\n]*!document\.getElementById\('qp-pon'\)\) qpConsigna\(p\); \}/,
   'repeats-is-a-way-to-read-a-piece': /if \(PZ\.modo === 'repite'\) \{ await rpDePieza\(caja, p, vs, vivo\); return; \}/, 'repeats-only-in-poems-and-stories': /RP_CREA = new Set\(\['poema', 'cuento'\]\)/,
-  'repeats-chip-gated': /vs\.length && RP_CREA\.has\(p\.kind\) \? modo\('repite'/, 'repeats-key-gated': /k === 'r' && vs\.length && RP_CREA\.has\(p\.kind\)/, 'copies-dropped-before-counting': /RP\.O = rpUnicos\(R, O\)\.map\(o => \(\{ \.\.\.o, C: rpCuenta\(o\.R\) \}\)\)/,
+  'repeats-chip-gated': /pzHay\(p, vs\) && RP_CREA\.has\(p\.kind\) \? modo\('repite'/, 'repeats-key-gated': /k === 'r' && pzHay\(p, vs\) && RP_CREA\.has\(p\.kind\)/, 'copies-dropped-before-counting': /RP\.O = rpUnicos\(R, O\)\.map\(o => \(\{ \.\.\.o, C: rpCuenta\(o\.R\) \}\)\)/,
+  'shelf-reads-the-new-ones': /const pzIdx = \(\) => ahIdx\(/, 'todays-text-never-lands-on-another-piece': /if \(!aqui\(\)\) return;[^\n]*\n\s*OD\.pegado = \{ de: p\.id, raw: d\.text/, 'the-wait-belongs-to-its-piece': /if \(p && AH\.trae === p\.id\) return '<span/,
+  'only-the-name-is-remembered': /ahPon\(ahL\(\)\.map\(n => n\.id === id \? \{ \.\.\.n, name: d\.name, at: d\.at, w, kind: /, 'without-the-mac-he-pastes': /if \(falla === 'lejos' \|\| falla === 'mac'\) OD\.pega = true;/,
+  'a-restarted-mac-gets-a-new-key': /r\.status === 401 && !otra\) \{ losToken = losTokenPromise = null; return ahPide\(doc, true\); \}/, 'the-shelf-asks-the-mac-sparingly': /Date\.now\(\) - AH\.at < AH_CADA/,
   'missing-pieces-are-said': /piezas no llegaron, así que no están/,
   'ficha-links-to-piece': /\$\{pzPlaca\(n\)\}/, 'class-links-to-pieces': /pzDeClase\(view\.course\)/,
 };
@@ -308,6 +329,16 @@ const plant = [
   ['a-copy-is-not-a-return', "if (visto.has(k)) return false;", ""],
   ['no-letter-lost', "if (a < t.length) out.push([t.slice(a), null]);", ""],
   ['a-long-line-keeps-its-word', "if (r === k) { i = n; break; }", ""],
+  ['a-touched-doc-shows', "nueva: !y, va: !y || !u ||", "nueva: !y, va: !u ||", "- seg(u.length > 10 ? u : u + 'T23:59:59') > 60", "- seg(u.length > 10 ? u : u + 'T23:59:59') > 1e9"],
+  ['what-is-saved-does-not-show', "> 60 }; }).filter(d => d.va)", "> 60 }; })"],
+  ['the-night-looked-and-found-nothing-new', "String(d?.mod || '').slice(0, 19)", "''"],
+  ['a-date-without-hour-is-the-whole-day', "u + 'T23:59:59'", "u + 'T00:00:00'"],
+  ['not-a-piece-stays-out', "L.filter(d => !(fuera && fuera.has(d.id)))", "L"],
+  ['a-new-doc-is-a-piece', "kind: n.kind || 'personal'", "kind: 'personal'"],
+  ['the-shelf-itself-is-not-touched', "const docs = { ...x.docs };", "const docs = x.docs;"],
+  ['once-saved-it-stops-being-new', "const N = L.filter(n => !x.docs[n.id]);", "const N = L.slice();"],
+  ['verse-or-prose', "n[n.length >> 1] < 60 &&", "false &&"],
+  ['a-scrap-is-not-a-poem', "|| R.reduce((n, r) => n + r.t.split(/\\s+/).length, 0) < 25", ""],
 ];
 let red = 0;
 for (const [name, ...pares] of plant) {

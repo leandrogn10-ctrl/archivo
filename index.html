@@ -1196,6 +1196,14 @@ dialog::backdrop { background: rgba(8, 12, 8, 0.78); backdrop-filter: blur(4px);
 #qp-consigna .cm-pon{margin-top:10px}
 @media(max-width:1060px){.od-hoja.qp:not(.pre) #qp-consigna,.od-hoja.qp #qp-consigna:has(.qp-cosas){order:-1}}
 @media(hover:none){.qp-cosas button{padding:12px 0}#qp-pon textarea{font-size:16px}}
+/* ── LA DE AHORA ── */
+.od-hoy{font-size:var(--t2);color:var(--ink-3)}
+.od-hoy:empty{display:none}
+#ah-tira:not(:empty){margin:16px 4px 4px}
+.ah-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ah-t .pz-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ah-m{display:flex;gap:8px;align-items:center;margin-left:auto}
+#ah-que{background:var(--s1);border:1px solid var(--hair);border-radius:5px;color:var(--ink-2);font-family:var(--ui);font-size:13.5px;padding:6px 8px}
 /* ── LO QUE REPITES ── la palabra subrayada en su sitio; a la derecha, dónde más salió */
 .pz-cuerpo .od-hoja.verso #rp-texto p{margin:0;line-height:1.75}
 .pz-cuerpo .od-hoja.verso #rp-texto p.corte{margin-top:22px}
@@ -6849,7 +6857,7 @@ const PZ_CLASE = { poema: 'Poemas', cuento: 'Cuentos', personal: 'Personales', g
 const PZ_UNA = { poema: 'poema', cuento: 'cuento', personal: 'personal', guion: 'guion', discurso: 'discurso', ensayo: 'ensayo',
   respuesta: 'respuesta', articulo: 'artículo', memo: 'memo', solicitud: 'solicitud', carta: 'carta' };
 const PZ = { clase: null, fuera: false, sel: 0, items: [], textos: new Map(), a: null, b: null, modo: 'lado', de: null, turno: 0 };
-const pzIdx = () => corpus?.taller?.data || null;
+const pzIdx = () => ahIdx(corpus?.taller?.data || null);   // más las que trajo hoy y la noche todavía no guarda
 /* fuera del estante: se guardan ids de Doc y basta con que UNO de la pieza esté, porque el que la encabeza cambia */
 function pzFuera() { const f = new Set(state.tallerFuera || []); return p => p.docs.some(d => f.has(d)); }
 function pzAll() { const x = pzIdx(), f = pzFuera(); return x ? x.pieces.filter(p => !f(p)) : []; }
@@ -6932,7 +6940,7 @@ function renderTaller(root) {
     + (x.pending ? ` · <span title="Google no contestó por estos documentos; se vuelve a preguntar esta noche">${x.pending} por revisar</span>` : '');
   const chip = (k, t, c) => `<button type="button" class="pz-chip${(k === 'fuera' ? PZ.fuera : !PZ.fuera && (PZ.clase || '') === k) ? ' on' : ''}" data-clase="${k}">${escapeHtml(t)} <b>${c}</b></button>`;
   let año = null;
-  root.innerHTML = pzPestañas('taller') + `<div class="pz-chips">${chip('', 'Todo', todas.length)}${Object.keys(PZ_CLASE).filter(k => n[k]).map(k => chip(k, PZ_CLASE[k], n[k])).join('')}${nf.length ? chip('fuera', 'Fuera del estante', nf.length) : ''}</div>`
+  root.innerHTML = pzPestañas('taller') + `<div class="pz-chips">${chip('', 'Todo', todas.length)}${Object.keys(PZ_CLASE).filter(k => n[k]).map(k => chip(k, PZ_CLASE[k], n[k])).join('')}${nf.length ? chip('fuera', 'Fuera del estante', nf.length) : ''}</div><div id="ah-tira">${ahTira()}</div>`
     + PZ.items.map((p, i) => {
       const y = p.last.slice(0, 4), g = y !== año ? `<div class="grouphead"><span class="lbl">${escapeHtml(año = y)}</span><hr></div>` : '';
       return g + pzFila(p, i);
@@ -6941,13 +6949,13 @@ function renderTaller(root) {
     PZ.fuera = b.dataset.clase === 'fuera'; PZ.clase = PZ.fuera ? null : b.dataset.clase || null; PZ.sel = 0; renderAll(); }));
   document.getElementById('pkeys').innerHTML = '<kbd>k</kbd> baja · <kbd>j</kbd> sube · <kbd>↵</kbd> abrir la pieza · <kbd>d</kbd> Google Docs · <kbd>n</kbd> una línea al cuaderno · <kbd>esc</kbd> a Hoy';
   if (PZ.volver) { const e = document.getElementById('pz-' + PZ.sel); if (e) e.scrollIntoView({ block: 'center' }); PZ.volver = false; }
-  pzVista(side);
+  pzVista(side); ahMira();
 }
 const pzEnlaceDoc = (id, d) => /^[\w-]{40,}$/.test(id) && !d?.gone ? `https://docs.google.com/document/d/${id}/edit` : '';
 function pzDocsHtml(p) {
   const x = pzIdx();
   return p.docs.map(id => { const d = x.docs[id] || {}, u = pzEnlaceDoc(id, d);
-    const nombre = d.name || (u ? 'Documento de Google' : 'Archivo de tu Mac'), nota = d.gone ? 'ya no está en tu Drive' : d.wait ? 'Google no contestó todavía' : d.nohist ? 'sin historial' : pzCuantos((d.drafts || []).length, 'versión', 'versiones');
+    const nombre = d.name || (u ? 'Documento de Google' : 'Archivo de tu Mac'), nota = d.nueva ? 'sin guardar todavía' : d.gone ? 'ya no está en tu Drive' : d.wait ? 'Google no contestó todavía' : d.nohist ? 'sin historial' : pzCuantos((d.drafts || []).length, 'versión', 'versiones');
     return `<div class="pz-doc">${u ? `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(nombre)} ↗</a>` : `<span>${escapeHtml(nombre)}</span>`}<em>${nota}</em></div>`; }).join('');
 }
 function pzVista(side) {
@@ -6959,7 +6967,7 @@ function pzVista(side) {
     ${vs.length > 1 ? `<div class="pz-calle quieta">${pzCalle(vs, 64, false)}</div>` : ''}
     <div class="pz-docs">${pzDocsHtml(p)}</div>
     <button class="btn pri" data-pieza="${escapeHtml(p.id)}">Abrir la pieza <kbd>↵</kbd></button>
-    <button class="btn" data-pz-fuera="${escapeHtml(p.id)}">${fuera ? 'Volver al estante' : 'Esto no es una pieza'}</button></div>`;
+    ${p.nueva ? `<button class="btn" data-ah-quita="${escapeHtml(p.id)}">Quitarla del estante</button>` : `<button class="btn" data-pz-fuera="${escapeHtml(p.id)}">${fuera ? 'Volver al estante' : 'Esto no es una pieza'}</button>`}</div>`;
 }
 
 /* ── una pieza ── */
@@ -6982,9 +6990,9 @@ function renderPieza(root) {
   root.innerHTML = `<div class="pz" style="--h:${PANO.hue('taller')};--hi:${PANO.ink('taller')}">
     <a class="back-btn" data-taller="1">← al taller</a>
     <div class="pz-cab"><div class="pz-docs">${pzDocsHtml(p)}</div>
-      ${p.course ? `<button type="button" class="btn" data-curso="${escapeHtml(p.course)}">Clase: ${escapeHtml(courseLabel(p.course))}</button>` : ''}</div>
+      ${p.course ? `<button type="button" class="btn" data-curso="${escapeHtml(p.course)}">Clase: ${escapeHtml(courseLabel(p.course))}</button>` : ''}${p.nueva ? ahMandos(p) : ''}</div>
     ${vs.length > 1 ? `<div class="pz-calle" role="group" aria-label="borradores">${pzCalle(vs, 86, true)}</div>` : ''}
-    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}${vs.length ? modo('oido', 'Escuchar') : ''}${modo('pide', 'Lo que te piden')}${vs.length && RP_CREA.has(p.kind) ? modo('repite', 'Lo que repites') : ''}</div>
+    <div class="pz-modo">${modo('lado', vs.length > 1 ? 'Lado a lado' : 'El texto')}${vs.length > 1 ? modo('cortes', 'Lo que cortaste') : ''}${modo('dice', 'Lo que te dijeron', nd)}${pzHay(p, vs) ? modo('oido', 'Escuchar') : ''}${modo('pide', 'Lo que te piden')}${pzHay(p, vs) && RP_CREA.has(p.kind) ? modo('repite', 'Lo que repites') : ''}</div>
     <div id="pz-cuerpo" class="pz-cuerpo${p.kind === 'poema' ? ' verso' : ''}" aria-live="polite"><p class="pz-nota">trayendo el texto…</p></div>
     <div class="junction">
       ${lnDePieza(p)}
@@ -6997,10 +7005,11 @@ function renderPieza(root) {
   root.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => pzModo(b.dataset.modo)));
   pzTeclas(vs);
   const cal = root.querySelector('.pz-calle'); if (cal) cal.scrollLeft = cal.scrollWidth;
-  pzPintar(p, vs);
+  if (p.nueva && !pzHay(p, vs) && AH.trae !== p.id && AH.fallo !== p.id) ahTrae(p); else pzPintar(p, vs);
 }
 /* Elegir un edificio lo pone a la izquierda, contra el último. Con mayúsculas, a la derecha. */
 function pzElegir(i, derecha) {
+  if (OD.pegado?.de === pzPorDoc(view.pieza)?.id) { AH.contra = i; PZ.modo = 'lado'; pzRefresca(); return; }   // con la de ahora delante, el edificio es contra qué se compara
   if (derecha) PZ.b = i; else PZ.a = i;
   if (PZ.a === PZ.b) { if (derecha) PZ.a = null; else if (i > 0) PZ.b = 0; else PZ.a = null; }
   if (PZ.a != null && PZ.a < PZ.b) [PZ.a, PZ.b] = [PZ.b, PZ.a];
@@ -7009,12 +7018,12 @@ function pzElegir(i, derecha) {
 function pzTeclas(vs) {
   const oye = PZ.modo === 'oido';
   document.getElementById('pkeys').innerHTML = [...(oye ? ['<kbd>espacio</kbd> escuchar', '<kbd>x</kbd> suena raro', '<kbd>←</kbd> <kbd>→</kbd> otra frase'] : vs.length > 1 ? ['<kbd>←</kbd> <kbd>→</kbd> otro borrador', '<kbd>c</kbd> lo que cortaste'] : []),
-    '<kbd>m</kbd> lo que te dijeron', ...(vs.length ? [`<kbd>e</kbd> ${oye ? 'volver al texto' : 'escuchar'}`] : []), `<kbd>p</kbd> ${PZ.modo === 'pide' ? 'volver al texto' : 'lo que te piden'}`, ...(vs.length && RP_CREA.has(pzPorDoc(view.pieza)?.kind) ? [`<kbd>r</kbd> ${PZ.modo === 'repite' ? 'volver al texto' : 'lo que repites'}`] : []), '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
+    '<kbd>m</kbd> lo que te dijeron', ...(pzHay(pzPorDoc(view.pieza), vs) ? [`<kbd>e</kbd> ${oye ? 'volver al texto' : 'escuchar'}`] : []), `<kbd>p</kbd> ${PZ.modo === 'pide' ? 'volver al texto' : 'lo que te piden'}`, ...(pzHay(pzPorDoc(view.pieza), vs) && RP_CREA.has(pzPorDoc(view.pieza)?.kind) ? [`<kbd>r</kbd> ${PZ.modo === 'repite' ? 'volver al texto' : 'lo que repites'}`] : []), '<kbd>k</kbd> baja', '<kbd>j</kbd> sube', '<kbd>d</kbd> Google Docs', '<kbd>esc</kbd> al taller'].join(' · ');
 }
 function pzModo(m) { PZ.modo = m; pzRefresca(); }
 function pzRefresca() {   // sin repintar la vista entera: la lectura no salta arriba en cada flecha
   const p = pzPorDoc(view.pieza), vs = pzVersiones(p, pzIdx().docs);
-  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v; b.classList.toggle('izq', i === PZ.a && PZ.modo === 'lado'); b.classList.toggle('der', i === PZ.b && PZ.modo !== 'dice' && PZ.modo !== 'oido' && PZ.modo !== 'pide' && PZ.modo !== 'repite'); });
+  document.querySelectorAll('.pz-ed').forEach(b => { const i = +b.dataset.v, hoy = PZ.modo === 'lado' && OD.pegado?.de === p.id; b.classList.toggle('izq', i === (hoy ? AH.contra : PZ.a) && PZ.modo === 'lado'); b.classList.toggle('der', !hoy && i === PZ.b && PZ.modo !== 'dice' && PZ.modo !== 'oido' && PZ.modo !== 'pide' && PZ.modo !== 'repite'); });
   document.querySelectorAll('[data-modo]').forEach(b => b.classList.toggle('on', b.dataset.modo === PZ.modo));
   pzTeclas(vs); pzPintar(p, vs);
 }
@@ -7029,7 +7038,8 @@ async function pzPintar(p, vs) {
   caja.classList.toggle('verso', p.kind === 'poema' && PZ.modo !== 'dice' && PZ.modo !== 'oido' && PZ.modo !== 'pide' && PZ.modo !== 'repite');
   if (PZ.modo !== 'oido' && OD.suena) odPara();
   if (PZ.modo === 'dice') { cmDePieza(caja, p); return; }
-  if (!vs.length && PZ.modo !== 'pide') { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
+  const hoy = OD.pegado?.de === p.id ? OD.pegado : null;
+  if (!vs.length && !hoy && PZ.modo !== 'pide') { caja.innerHTML = `<p class="pz-nota">${AH.trae === p.id ? 'Trayéndola de Google Docs…' : 'Todavía no hay texto guardado de esta pieza.'}</p>${AH.trae === p.id ? '' : `<div class="od-que">${odPega(null)}</div>${OD.pega ? odPegaCaja : ''}`}`; odPegaCablea(caja, p); return; }
   try {
     if (PZ.modo === 'pide') { await qpDePieza(caja, p, vs, vivo); return; }
     if (PZ.modo === 'oido') { await odDePieza(caja, p, vs, vivo); return; }
@@ -7042,9 +7052,10 @@ async function pzPintar(p, vs) {
         : '<p class="pz-nota">No cortaste nada: todo lo de antes sigue en la última versión.</p>';
       return;
     }
-    const vb = vs[PZ.b], va = PZ.a == null ? null : vs[PZ.a];
-    const [B, A] = await Promise.all([pzTexto(vb.p), va ? pzTexto(va.p) : null]); if (!vivo()) return;
-    if (!A) { caja.innerHTML = `<div class="pz-una">${pzCabeza(p, vb)}${B.map(r => `<p${r.corte ? ' class="corte"' : ''}>${escapeHtml(r.t)}</p>`).join('')}</div>`; return; }
+    const vb = vs[PZ.b], va = hoy ? vs[AH.contra] || null : PZ.a == null ? null : vs[PZ.a];
+    const [B, A] = await Promise.all([hoy ? pzRenglones(hoy.raw) : pzTexto(vb.p), va ? pzTexto(va.p) : null]); if (!vivo()) return;
+    const cabB = hoy ? odCab(hoy, pzPalabras(hoy.raw).length) : pzCabeza(p, vb), que = hoy || PZ.b === 0 ? `<div class="od-que">${odPega(hoy)}</div>${OD.pega ? odPegaCaja : ''}` : '';
+    if (!A) { caja.innerHTML = `${que}<div class="pz-una">${cabB}${B.map(r => `<p${r.corte ? ' class="corte"' : ''}>${escapeHtml(r.t)}</p>`).join('')}</div>`; odPegaCablea(caja, p); return; }
     const celda = (r, html, cls) => `<p class="${cls}${r && r.corte ? ' corte' : ''}">${html}</p>`;
     let cambios = 0;
     const filas = pzAlinear(A, B).map(({ a, b }) => {
@@ -7054,7 +7065,7 @@ async function pzPintar(p, vs) {
       cambios++; const w = pzPalabraAPalabra(A[a].t, B[b].t);
       return celda(A[a], pzMarca(w.a, 'del'), '') + celda(B[b], pzMarca(w.b, 'ins'), '');
     }).join('');
-    caja.innerHTML = `<div class="pz-lados">${pzCabeza(p, va)}${pzCabeza(p, vb)}${filas}</div>${cambios ? '' : '<p class="pz-nota">El texto es el mismo; sólo cambió el formato.</p>'}`;
+    caja.innerHTML = `${que}<div class="pz-lados">${pzCabeza(p, va)}${cabB}${filas}</div>${cambios ? '' : `<p class="pz-nota">${hoy ? 'No has cambiado nada desde ésa.' : 'El texto es el mismo; sólo cambió el formato.'}</p>`}`; odPegaCablea(caja, p);
   } catch (e) { if (vivo()) caja.innerHTML = `<p class="pz-nota">No pude traer el texto (${escapeHtml(String(e.message || e))}). <button type="button" class="btn" data-otra="1">Probar otra vez</button></p>`; }
 }
 
@@ -7098,8 +7109,9 @@ function pzTecla(e) {
   }
   const p = pzPorDoc(view.pieza), vs = p ? pzVersiones(p, pzIdx().docs) : [], alto = (folioScroller()?.clientHeight || 600) * .86;
   if (PZ.modo === 'oido' && odTecla(k)) return true;
-  if (k === 'e' && vs.length) { pzModo(PZ.modo === 'oido' ? 'lado' : 'oido'); return true; }
+  if (k === 'e' && pzHay(p, vs)) { pzModo(PZ.modo === 'oido' ? 'lado' : 'oido'); return true; }
   if ((k === 'ArrowLeft' || k === 'ArrowRight')) {
+    if (OD.pegado?.de === p?.id) { const i = Math.max(0, Math.min(vs.length - 1, AH.contra + (k === 'ArrowLeft' ? 1 : -1))); if (vs.length && (i !== AH.contra || PZ.modo !== 'lado')) pzElegir(i); return true; }
     if (vs.length < 2) return true;
     const i = (PZ.a == null ? PZ.b : PZ.a) + (k === 'ArrowLeft' ? 1 : -1);
     if (i > PZ.b && i < vs.length) { PZ.a = i; PZ.modo = 'lado'; pzRefresca(); document.querySelector(`.pz-ed[data-v="${i}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
@@ -7108,7 +7120,7 @@ function pzTecla(e) {
   if (k === 'c' && vs.length > 1) { pzModo(PZ.modo === 'cortes' ? 'lado' : 'cortes'); return true; }
   if (k === 'm') { pzModo(PZ.modo === 'dice' ? 'lado' : 'dice'); return true; }
   if (k === 'p') { pzModo(PZ.modo === 'pide' ? 'lado' : 'pide'); return true; }
-  if (k === 'r' && vs.length && RP_CREA.has(p.kind)) { pzModo(PZ.modo === 'repite' ? 'lado' : 'repite'); return true; }
+  if (k === 'r' && pzHay(p, vs) && RP_CREA.has(p.kind)) { pzModo(PZ.modo === 'repite' ? 'lado' : 'repite'); return true; }
   if (k === 'd' && p) { pzDoc(p); return true; }
   const paso = { k: FOLIO_PASO, ArrowDown: FOLIO_PASO, j: -FOLIO_PASO, ArrowUp: -FOLIO_PASO, PageDown: alto, PageUp: -alto, ' ': e.shiftKey ? -alto : alto }[k];
   if (paso != null) { folioScroll(paso); return true; }
@@ -7957,12 +7969,16 @@ document.addEventListener('touchmove', () => { OD.mano = Date.now(); }, { passiv
 
 /* ── la página ── */
 /* el texto de ahora, pegado: vale para oírlo y para contarlo, y no se guarda en ninguna parte */
-const odPega = pegado => pegado ? '<button type="button" class="od-link" data-od="guardada">volver a la versión guardada</button>' : `<button type="button" class="od-link" data-od="pega">${OD.pega ? 'dejarlo' : '¿la cambiaste hoy? pega el texto de ahora'}</button>`;
+const odPega = pegado => { const p = pzPorDoc(view.pieza), b = (ac, t) => `<button type="button" class="od-link" data-od="${ac}">${t}</button>`;
+  if (p && AH.trae === p.id) return '<span class="od-hoy">trayéndola de Google Docs…</span>';
+  if (pegado) return (pegado.doc ? b('ahora', 'traerla otra vez') : '') + (p && !p.nueva ? b('guardada', 'volver a la versión guardada') : '');
+  return `<span class="od-hoy">${p?.nueva ? '' : '¿La cambiaste hoy?'}</span>${p && ahDoc(p) ? b('ahora', 'traerla de Google Docs') : ''}${b('pega', OD.pega ? 'dejarlo' : 'pegarla')}`; };
+const odCab = (g, n) => `<header><b>${g.doc ? 'Como está ahora' : 'Lo que pegaste'}</b>${g.doc ? ` <span>cambiada el ${escapeHtml(pzFecha(g.visto))}, ${escapeHtml(pzHora(g.visto))}</span>` : ''}<em>${fmtNum(n)} palabras</em></header>`;
 const odPegaCaja = '<form class="cm-pon" id="od-pon"><textarea rows="4" placeholder="Cópiala de Google Docs y pégala aquí. No se guarda." aria-label="El texto de ahora" spellcheck="false"></textarea><div><button type="submit" class="btn pri">Usar este texto</button></div></form>';
 function odPegaCablea(caja, p) {
   const f = caja.querySelector('#od-pon'), t = f?.querySelector('textarea'); if (f) {
     t.focus(); t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); t.blur(); } });
-    f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } OD.pegado = { de: p.id, raw: t.value, at: Date.now() }; OD.pega = false; pzRefresca(); }); }
+    f.addEventListener('submit', e => { e.preventDefault(); if (!t.value.trim()) { t.focus(); return; } OD.pegado = { de: p.id, raw: t.value, at: Date.now() }; OD.pega = false; AH.contra = 0; pzRefresca(); }); }
 }
 async function odDePieza(caja, p, vs, vivo) {
   const v = cpVersion({ v: '' }, '', vs), pegado = OD.pegado?.de === p.id ? OD.pegado : null; if (!v && !pegado) { caja.innerHTML = '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'; return; }
@@ -7975,7 +7991,7 @@ async function odDePieza(caja, p, vs, vivo) {
       <span class="od-paso"><button type="button" data-od="atras" aria-label="Frase anterior">←</button><button type="button" data-od="sigue" aria-label="Frase siguiente">→</button></span>
       <button type="button" class="btn od-x" data-od="marca">Suena raro <kbd>x</kbd></button><span id="od-va"></span>
       <span class="od-voz"><select id="od-vel" aria-label="Velocidad">${OD_VEL.map(x => `<option value="${x}"${x === odVel() ? ' selected' : ''}>${String(x).replace('.', ',')}×</option>`).join('')}</select><select id="od-voz" aria-label="Voz"></select></span></div>
-    <div class="od-hoja${verso ? ' verso' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(pzPalabras(pegado.raw).length)} palabras</em></header>` : pzCabeza(p, v)}
+    <div class="od-hoja${verso ? ' verso' : ''}"><div class="od-izq">${pegado ? odCab(pegado, pzPalabras(pegado.raw).length) : pzCabeza(p, v)}
       <div class="od-que">${verso ? chip(false, 'Verso a verso') + chip(true, 'De corrido') : ''}${odPega(pegado)}</div>
       ${OD.pega ? odPegaCaja : ''}
       <div id="od-texto">${odTexto()}</div></div><div id="od-marcas" class="od-marcas"></div></div></div>`;
@@ -8030,6 +8046,7 @@ function odAccion(ac, el) {
   if (ac === 'versos' || ac === 'corrido') { OD.corrido = ac === 'corrido'; pzRefresca(); }
   if (ac === 'pega') { OD.pega = !OD.pega; pzRefresca(); }
   if (ac === 'guardada') { OD.pegado = null; pzRefresca(); }
+  if (ac === 'ahora') { const q = pzPorDoc(view.pieza); if (q) ahTrae(q); }
   if (!m) return;
   if (ac === 'oye') odDi(parseInt(OD.donde.get(id)[0]));
   if (ac === 'copia') navigator.clipboard.writeText(m.q).then(() => toast('copiada. En el Doc, ⌘F y pégala.'), () => toast('no pude copiar: el navegador no dio permiso.'));
@@ -8230,7 +8247,7 @@ async function qpDePieza(caja, p, vs, vivo) {
   const R = pegado ? pzRenglones(pegado.raw) : v ? await pzTexto(v.p) : []; if (!vivo()) return;
   if (QP.de !== p.id) { QP.de = p.id; QP.edita = false; const b = qpBorr(); if (p.docs.includes(b.de) && qpDe(p)) QP.edita = true; }
   QP.R = p.kind === 'poema' ? R : odJunta(R); QP.P = qpPartes(QP.R);
-  caja.innerHTML = `<div class="od-hoja qp${QP.P.length ? ' pre' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(qpLargo(QP.R.map(r => r.t)))} palabras</em></header>` : v ? pzCabeza(p, { ...v, w: qpLargo(QP.R.map(r => r.t)) }) : ''}
+  caja.innerHTML = `<div class="od-hoja qp${QP.P.length ? ' pre' : ''}"><div class="od-izq">${pegado ? odCab(pegado, qpLargo(QP.R.map(r => r.t))) : v ? pzCabeza(p, { ...v, w: qpLargo(QP.R.map(r => r.t)) }) : ''}
       <div class="od-que">${odPega(pegado)}</div>${OD.pega ? odPegaCaja : ''}
       ${QP.R.length ? `<div id="qp-resumen"></div><p class="qp-pista">Toca un párrafo para que no cuente.</p><div id="qp-texto">${qpTexto(p)}</div>` : '<p class="pz-nota">Todavía no hay texto guardado de esta pieza.</p>'}</div>
     <div id="qp-consigna" class="od-marcas"></div></div>`;
@@ -8349,7 +8366,7 @@ async function rpDePieza(caja, p, vs, vivo) {
   const [R, { O, mudas }] = await Promise.all([pegado ? pzRenglones(pegado.raw) : pzTexto(v.p), rpOtras(p)]); if (!vivo()) return;
   RP.R = R; RP.C = rpCuenta(R); RP.O = rpUnicos(R, O).map(o => ({ ...o, C: rpCuenta(o.R) }));
   if (RP.de !== p.id) { RP.de = p.id; RP.todas = false; if (!RP.C.has(RP.k)) RP.k = null; }
-  caja.innerHTML = `<div class="od-hoja rp${p.kind === 'poema' ? ' verso' : ''}"><div class="od-izq">${pegado ? `<header><b>Lo que pegaste</b><em>${fmtNum(pzPalabras(pegado.raw).length)} palabras</em></header>` : pzCabeza(p, v)}
+  caja.innerHTML = `<div class="od-hoja rp${p.kind === 'poema' ? ' verso' : ''}"><div class="od-izq">${pegado ? odCab(pegado, pzPalabras(pegado.raw).length) : pzCabeza(p, v)}
       <div class="od-que">${odPega(pegado)}</div>${OD.pega ? odPegaCaja : ''}<div id="rp-texto"></div></div>
     <div id="rp-lado" class="od-marcas"></div></div>${mudas ? `<p class="pz-nota">${pzCuantos(mudas, 'pieza no llegó, así que no está', 'piezas no llegaron, así que no están')} en esta cuenta.</p>` : ''}`;
   odPegaCablea(caja, p); rpPinta();
@@ -8386,6 +8403,87 @@ document.addEventListener('click', e => {
   rpVe(ac === 'vuelve' ? RP.k : null);
 });
 /* FIN LO QUE REPITES */
+/* ═══ LA DE AHORA ═══
+   El texto de un Doc como está en este minuto, sin esperar a la noche: lo lee el Mac con el permiso de sólo lectura del archivero
+   (`POST /taller/ahora`) y se queda en la memoria de esta pestaña, igual que el pegado. No se guarda en ninguna parte: los
+   borradores los sigue guardando la noche. Un Doc que todavía no está en el estante se abre igual; de ése sí se recuerda aquí el
+   nombre y qué es, nunca el texto, hasta que la noche lo guarde o él lo quite. Desde el teléfono el Mac no contesta: se pega. */
+/* AH:MOTOR — funciones puras; test-taller.js corre exactamente este bloque (con los siete motores de antes delante) */
+const ahUltima = d => (d?.drafts || []).reduce((m, v) => v.at > m ? v.at : m, String(d?.mod || '').slice(0, 19));   // `mod`: hasta dónde la miró la noche, que a veces no deja versión nueva
+/* Lo que tocó y el estante no tiene así: nuevas, o cambiadas más de un minuto después del último borrador guardado */
+function ahFaltan(L, docs, fuera) {
+  const seg = t => Date.parse(t.slice(0, 19) + 'Z') / 1000;
+  return L.filter(d => !(fuera && fuera.has(d.id))).map(d => { const y = docs[d.id], u = ahUltima(y); return { ...d, nueva: !y, va: !y || !u || seg(d.at) - seg(u.length > 10 ? u : u + 'T23:59:59') > 60 }; }).filter(d => d.va);
+}
+/* El estante más las suyas de hoy. No toca el original; una que la noche ya guardó deja de ser nueva sola. */
+function ahMezcla(x, L) {
+  const N = L.filter(n => !x.docs[n.id]); if (!N.length) return x;
+  const docs = { ...x.docs }; N.forEach(n => { docs[n.id] = { name: n.name, drafts: [], fichas: [], nueva: 1 }; });
+  return { ...x, docs, pieces: [...x.pieces, ...N.map(n => ({ id: n.id, title: n.name, kind: n.kind || 'personal', docs: [n.id], drafts: 0, words: n.w || 0, first: n.at, last: n.at, private: true, nueva: 1 }))].sort((a, b) => b.last.localeCompare(a.last)) };
+}
+/* ¿versos o prosa? Renglones cortos y varios: poema. Es una primera idea, y él la cambia de un toque. */
+function ahQueEs(R) {
+  if (R.length < 5 || R.reduce((n, r) => n + r.t.split(/\s+/).length, 0) < 25) return 'personal';   // un apunte de cuatro cosas no es un poema
+  const n = R.map(r => r.t.length).sort((a, b) => a - b);
+  return n[n.length >> 1] < 60 && n[Math.floor(n.length * .9)] < 110 ? 'poema' : 'ensayo';
+}
+/* /AH:MOTOR */
+const AH_NUEVAS = 'archivo.taller.nuevas', AH_CADA = 10 * 60e3;
+const AH = { trae: null, fallo: null, contra: 0, lista: null, mudas: [], at: 0, L: null, x: null, de: null, mira: false };
+const ahL = () => { if (!AH.L) { try { const v = JSON.parse(localStorage.getItem(AH_NUEVAS)); AH.L = Array.isArray(v) ? v.filter(n => n && n.id && n.name && n.at) : []; } catch { AH.L = []; } } return AH.L; };
+function ahPon(L) { const x = corpus?.taller?.data; AH.L = x ? L.filter(n => !x.docs[n.id]) : L; AH.de = null; localStorage.setItem(AH_NUEVAS, JSON.stringify(AH.L)); }
+function ahIdx(x) { if (!x) return null; if (AH.de !== x) { AH.x = ahMezcla(x, ahL()); AH.de = x; } return AH.x; }
+const pzHay = (p, vs) => vs.length > 0 || (!!p && OD.pegado?.de === p.id);
+/* de sus copias, la que tiene el borrador más nuevo */
+const ahDoc = p => { const x = pzIdx(); return p.docs.filter(d => pzEnlaceDoc(d, x.docs[d])).sort((a, b) => ahUltima(x.docs[b]).localeCompare(ahUltima(x.docs[a])))[0] || null; };
+const AH_DICE = { lejos: 'Tu Mac no contesta desde aquí. Puedes pegar el texto.', google: 'Google no contestó. Prueba otra vez en un momento, o pégala.', privado: 'Ese Doc está en Privado, y de ahí no traigo nada.',
+  'no-esta': 'Ese Doc ya no está en tu Drive.', 'no-es-suyo': 'Ese Doc es de otra persona y no lo has editado.', ocupado: 'Tu Mac está trayendo otro. Prueba en un momento.', mac: 'Tu Mac no pudo leerlo. Puedes pegar el texto.' };
+async function ahPide(doc, otra) {
+  let tok; try { tok = losReachable() && await losPair(); } catch { tok = ''; } if (!tok) throw 'lejos';
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 50000);
+  try {
+    const r = await fetch(LOS_HELPER_URL + '/taller/ahora', { method: 'POST', cache: 'no-store', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-LOS-Token': tok }, body: JSON.stringify({ doc }) });
+    if (r.status === 401 && !otra) { losToken = losTokenPromise = null; return ahPide(doc, true); }   // el Mac reinició: la llave es otra
+    const d = await r.json().catch(() => ({})); if (!r.ok || d.falla) throw AH_DICE[d.falla] ? d.falla : 'mac'; return d;
+  } catch (e) { throw typeof e === 'string' ? e : 'lejos'; } finally { clearTimeout(t); }
+}
+async function ahTrae(p) {
+  const id = ahDoc(p); if (!id || AH.trae === p.id) return;
+  const aqui = () => view.mode === 'pieza' && pzPorDoc(view.pieza)?.id === p.id;
+  AH.trae = p.id; AH.fallo = null; OD.pega = false; pzRefresca();
+  let d, falla; try { d = await ahPide(id); if (typeof d.text !== 'string') throw 'mac'; } catch (e) { falla = e; }
+  if (AH.trae === p.id) AH.trae = null;   // si ya está trayendo otra, la espera es de la otra
+  if (falla) { if (aqui()) { AH.fallo = p.id; if (falla === 'lejos' || falla === 'mac') OD.pega = true; toast(AH_DICE[falla] || AH_DICE.mac, true); pzRefresca(); } return; }
+  const w = pzPalabras(d.text).length;
+  if (p.nueva) ahPon(ahL().map(n => n.id === id ? { ...n, name: d.name, at: d.at, w, kind: n.kind || ahQueEs(pzRenglones(d.text)) } : n));
+  if (!aqui()) return;                                             // se fue a otra pieza mientras llegaba: no se le pone encima
+  OD.pegado = { de: p.id, raw: d.text, at: Date.now(), doc: id, visto: d.at }; AH.contra = 0;
+  if (p.nueva) renderAll(); else pzRefresca();
+}
+/* ── en el estante: lo que tocó y todavía no está así aquí ── */
+function ahTira() {
+  const x = corpus?.taller?.data; if (!x || !AH.lista) return '';
+  const F = ahFaltan(AH.lista, x.docs, new Set(state.tallerFuera || [])).slice(0, 8); if (!F.length) return '';
+  return `<span class="lbl">Lo que tocaste estos días</span><div class="ah-t">${F.map(d => `<button type="button" class="pz-chip" data-ah="${escapeHtml(d.id)}">${escapeHtml(d.nueva ? d.name : pzPorDoc(d.id)?.title || d.name)} <b>${escapeHtml(pzFecha(d.at).replace(/ \d{4}$/, ''))}, ${escapeHtml(pzHora(d.at))}</b></button>`).join('')}</div>${AH.mudas.length ? '<p class="pz-nota">Una de tus cuentas de Google no contestó, así que puede faltar algo.</p>' : ''}`;
+}
+async function ahMira() {
+  if (AH.mira || Date.now() - AH.at < AH_CADA || !losReachable()) return;
+  AH.mira = true; AH.at = Date.now();
+  try { const d = await ahPide('lista'); if (Array.isArray(d.docs)) { AH.lista = d.docs; AH.mudas = d.mudas || []; } } catch (e) { console.info('taller ahora', e); }   // sin Mac no hay tira, y nada más cambia
+  AH.mira = false; const e = document.getElementById('ah-tira'); if (e && view.mode === 'taller') e.innerHTML = ahTira();
+}
+const ahMandos = p => `<span class="ah-m"><select id="ah-que" aria-label="Qué es">${Object.keys(PZ_UNA).map(k => `<option value="${k}"${k === p.kind ? ' selected' : ''}>${escapeHtml(PZ_UNA[k])}</option>`).join('')}</select><button type="button" class="btn" data-ah-quita="${escapeHtml(p.id)}">Quitarla del estante</button></span>`;
+document.addEventListener('click', e => {
+  const q = s => e.target.closest?.(s); let el;
+  if ((el = q('[data-ah]'))) {
+    const d = (AH.lista || []).find(z => z.id === el.dataset.ah); if (!d) return;
+    if (!pzPorDoc(d.id)) ahPon([...ahL(), { id: d.id, name: d.name, at: d.at }]);
+    const p = pzPorDoc(d.id); if (!p) return; AH.fallo = null; pzAbrir(p.id); if (!p.nueva) ahTrae(p); return;
+  }
+  if ((el = q('[data-ah-quita]'))) { const id = el.dataset.ahQuita; if (OD.pegado?.de === id) OD.pegado = null; ahPon(ahL().filter(n => n.id !== id)); view = { mode: 'taller', drawer: null, slug: null, q: '' }; renderAll(); }
+});
+document.addEventListener('change', e => { if (e.target.id !== 'ah-que') return; const p = pzPorDoc(view.pieza); if (!p?.nueva) return; ahPon(ahL().map(n => n.id === p.id ? { ...n, kind: e.target.value } : n)); renderAll(); });
+/* FIN LA DE AHORA */
 
 const CORPUS_STALE_MS = 30 * 60 * 1000;   // auto-refresh the bodega when the cache is older than 30 min
 async function initArchivo() {
